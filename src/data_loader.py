@@ -72,3 +72,48 @@ def first_valid_dates(returns):
     historical crises each asset's own history covers.
     """
     return returns.apply(lambda col: col.first_valid_index()).sort_values()
+def drop_partial_month(returns, today=None):
+    """
+    Remove the last row if it is the current, unfinished month.
+
+    If data is loaded mid-month, the final row covers only part of the
+    month, so it is not comparable to complete monthly returns.
+    """
+    # Use today's date unless one is given (a fixed date makes testing repeatable).
+    today = pd.Timestamp.today() if today is None else pd.Timestamp(today)
+
+    # The last row's label is a month-end date, e.g. 2026-12-31.
+    last_date = returns.index[-1]
+
+    # If that month-end hasn't arrived yet, the month is incomplete.
+    if last_date >= today.normalize():
+        return returns.iloc[:-1]
+
+    return returns
+def find_internal_gaps(returns):
+    """
+    Count missing values that appear AFTER each asset's first valid date.
+
+    NaNs before an asset's inception are expected and ignored. NaNs after
+    inception mean missing data and should be investigated, not filled.
+
+    Returns a Series of gap counts, only for assets that have gaps.
+    """
+    gaps = {}
+
+    for ticker in returns.columns:
+        # First month this asset has a return.
+        first = returns[ticker].first_valid_index()
+
+        # Skip assets with no data at all.
+        if first is None:
+            continue
+
+        # Keep only the months from that first date onward.
+        after = returns.loc[first:, ticker]
+
+        # Count missing values in that stretch.
+        gaps[ticker] = int(after.isna().sum())
+
+    gaps = pd.Series(gaps, dtype=int)
+    return gaps[gaps > 0]
