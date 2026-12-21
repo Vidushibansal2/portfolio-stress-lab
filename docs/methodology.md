@@ -28,3 +28,37 @@ $$
 r_t = \frac{P_t}{P_{t-1}} - 1
 $$
 where $P_t$ is the adjusted closing price on the last trading day of month $t$.
+
+
+### 1.3 Frequency and calendar
+
+All returns are monthly and measured month-end to month-end. Daily prices are downloaded and the last trading day's close in each calendar month is kept, rather than using the data provider's pre-built monthly bars. This gives every row a true month-end date, which matches the convention used by FRED and the Fama-French data library, so all sources share one calendar and can be joined row by row.
+
+Monthly averages of prices are deliberately avoided. Averaging smooths the series, which understates volatility and introduces spurious autocorrelation between consecutive returns (Working, 1960).
+
+**Limitation.** Month-end returns cannot see moves within a month. The S&P 500 fell roughly 34% from its peak on 19 February 2020 to its low on 23 March 2020, but monthly returns for February and March show a combined fall of about 20%. Maximum drawdowns and liquidity stress measured at monthly frequency are therefore understated; daily data is used where intra-month severity matters.
+
+### 1.4 Missing data
+
+Assets enter the data on different dates, from SPY in 1993 to managed-futures funds in 2019. Missing values are kept as missing rather than filled:
+
+- **No forward-filling.** Filling a missing price with the previous one creates a fake 0% return followed by a catch-up move the next month. The asset then appears calm while the market falls, which understates its correlation with other assets and often its volatility. Returns are computed with forward-filling explicitly disabled.
+- **One missing price affects two returns.** Because each return needs two consecutive prices, a single missing month-end price leaves both that month's and the following month's return missing.
+- **Only fully empty rows are dropped.** A row is removed only if every asset is missing. Dropping every row with any missing value would discard all history before the newest asset's start date, removing 2008, 2020 and 2022 from the data.
+- **Gaps are checked, not assumed away.** Missing values before an asset's first observation are expected. Missing values after it are flagged by a data-quality check (`find_internal_gaps`) for investigation.
+
+How each later analysis handles assets with different histories is described in its own section; combining long and short histories follows Stambaugh (1997).
+
+### 1.5 Incomplete months
+
+If data is loaded before a month has ended, the final row carries that month's end-of-month label but covers only part of it: loaded on 20 December, the "December" row is really the return from 30 November to 20 December. Because it is a real number rather than a missing value, it would silently mix with complete monthly returns. Before any analysis, the last row is removed if its month-end date has not yet passed (`drop_partial_month`). The function accepts an explicit reference date so results can be reproduced exactly.
+
+### 1.6 Limitations
+
+- **Short histories.** Most ETFs begin in the 2000s, and several after 2008, so their own data does not cover earlier crises. Longer history for rates, inflation and equity factors comes from FRED and the Fama-French data library (section 1.7, to follow).
+- **Survivorship.** Funds that closed are absent from the data. The effect is small for broad index ETFs but is not zero.
+- **ETFs are not their indices.** Fees and tracking error make each fund's return differ slightly from the market it represents.
+- **Bitcoin** has no meaningful history before 2014 in this source and is not backfilled.
+- **Private markets.** True private equity and private credit indices are licensed data. The listed proxies used here (PSP, BIZD) trade daily and behave more like equities, which is why private markets are modeled through cash flows instead (section 7).
+- **Base currency.** All returns are in US dollars; results for investors in other currencies will differ.
+- **Data source.** Yahoo Finance data is suitable for research and education. Commercial use would require licensed data.
