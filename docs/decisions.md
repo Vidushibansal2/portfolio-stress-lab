@@ -1,25 +1,3 @@
-
-
-
-
-### D8. Long-history bond returns are built from yields
-
-**Decision:** For periods before bond ETFs existed, monthly Treasury returns are constructed from FRED constant-maturity yields (DGS10 for the 10-year), using month-end values.
-
-**Why:** Bond ETFs only start around 2002 to 2007, but our stress scenarios include the 1970s and early 1980s. Yields are available daily from 1962.
-
-### D9. Bonds are repriced exactly, not with the duration shortcut
-
-**Decision:** Each month we assume a new 10-year par bond is bought at last month's yield (so its coupon equals that yield), then repriced from its cash flows at this month's yield with one month less to maturity. Total return = one month of coupon income + price change.
-
-**Why:** Duration is a linear approximation of a convex price-yield relationship. It is accurate for small moves but overstates losses and understates gains when yields move a lot, which is exactly the kind of month stress tests focus on (1979-1981, March 2020, 2022). A duration-based version is kept in the code as a cross-check.
-
-### D10. Literature is documented before the code that depends on it
-
-**Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
-
-**Why:** So every modeling assumption can be traced to a source, and readers can see where our setup differs from the original papers.
-
 # Decisions log
 
 Why the project is built the way it is. Each decision says what we chose and why. Limitations are listed separately.
@@ -27,7 +5,7 @@ Why the project is built the way it is. Each decision says what we chose and why
 ## Decisions
 
 ### D1. Two data layers
-Investable ETFs (Yahoo Finance) for recent history and implementable portfolios; long-history series (FRED, Ken French) for older crises the ETFs don't cover.
+Investable ETFs (Yahoo Finance) for recent history and implementable portfolios; long-history series (Federal Reserve, Ken French) for older crises the ETFs don't cover.
 
 ### D2. Adjusted prices
 Prices are adjusted for dividends and splits (auto_adjust=True), so returns include income. Without this, bond and dividend-paying ETFs would look like steady losers.
@@ -47,6 +25,23 @@ If the latest month is still in progress, it is removed so a partial month isn't
 ### D7. Only fully empty rows are dropped
 Rows are removed only if every asset is missing (dropna(how="all")), so assets with shorter histories keep their data.
 
+### D8. Long-history bond returns are built from yields
+**Decision:** For periods before bond ETFs existed, monthly Treasury returns are constructed from daily constant-maturity yields in the Federal Reserve's H.15 release (10-year series RIFLGFCY10_N.B, the same data FRED publishes as DGS10), taking the last available value of each month. The same file provides other maturities, including the 3-month T-bill.
+
+**Why:** Bond ETFs only start around 2002 to 2007, but our stress scenarios include the 1970s and early 1980s. Daily yields are available from 1962. We use daily data and take month-end values ourselves rather than the Fed's monthly averages, consistent with D3.
+
+**Note:** FRED's website blocked automated downloads during development, so the H.15 CSV is downloaded manually into data/ (not committed). The Fed plans to retire this download on 31 March 2027, so the FRED API (with a free key) will become the main route.
+
+### D9. Bonds are repriced exactly, not with the duration shortcut
+**Decision:** Each month we assume a new 10-year par bond is bought at last month's yield (so its coupon equals that yield), then repriced from its cash flows at this month's yield with one month less to maturity. Total return = one month of coupon income + price change.
+
+**Why:** Duration is a linear approximation of a convex price-yield relationship. It is accurate for small moves but overstates losses and understates gains when yields move a lot, which is exactly the kind of month stress tests focus on (1979-1981, March 2020, 2022). A duration-based version is kept in the code as a cross-check.
+
+### D10. Literature is documented before the code that depends on it
+**Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
+
+**Why:** So every modeling assumption can be traced to a source, and readers can see where our setup differs from the original papers.
+
 ## Limitations
 
 ### L1. Short histories
@@ -62,9 +57,11 @@ ETF returns include fees and tracking error.
 Free data is fine for research but not a professional-grade source.
 
 ### L5. Yield-based bond returns are an approximation
-
 - Assumes a bond bought at par each month and rolled into a new 10-year bond every month; real funds hold a mix of bonds, most not at par.
-- FRED constant-maturity yields are interpolated from a yield curve, not the yield of one traded bond.
+- Constant-maturity yields are interpolated from a yield curve, not the yield of one traded bond.
 - Ignores transaction costs and fund fees.
 - Some long Treasuries issued before 1985 were callable; we treat all as non-callable.
 - The price formula allows a fractional number of coupon periods, a small simplification for mid-period pricing.
+
+
+
