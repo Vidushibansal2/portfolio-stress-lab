@@ -60,3 +60,11 @@ ETF returns include fees and tracking error.
 
 ### L4. Yahoo Finance data
 Free data is fine for research but not a professional-grade source.
+
+### L5. Yield-based bond returns are an approximation
+
+- Assumes a bond bought at par each month and rolled into a new 10-year bond every month; real funds hold a mix of bonds, most not at par.
+- FRED constant-maturity yields are interpolated from a yield curve, not the yield of one traded bond.
+- Ignores transaction costs and fund fees.
+- Some long Treasuries issued before 1985 were callable; we treat all as non-callable.
+- The price formula allows a fractional number of coupon periods, a small simplification for mid-period pricing.
