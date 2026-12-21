@@ -1,0 +1,62 @@
+
+
+
+
+### D8. Long-history bond returns are built from yields
+
+**Decision:** For periods before bond ETFs existed, monthly Treasury returns are constructed from FRED constant-maturity yields (DGS10 for the 10-year), using month-end values.
+
+**Why:** Bond ETFs only start around 2002 to 2007, but our stress scenarios include the 1970s and early 1980s. Yields are available daily from 1962.
+
+### D9. Bonds are repriced exactly, not with the duration shortcut
+
+**Decision:** Each month we assume a new 10-year par bond is bought at last month's yield (so its coupon equals that yield), then repriced from its cash flows at this month's yield with one month less to maturity. Total return = one month of coupon income + price change.
+
+**Why:** Duration is a linear approximation of a convex price-yield relationship. It is accurate for small moves but overstates losses and understates gains when yields move a lot, which is exactly the kind of month stress tests focus on (1979-1981, March 2020, 2022). A duration-based version is kept in the code as a cross-check.
+
+### D10. Literature is documented before the code that depends on it
+
+**Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
+
+**Why:** So every modeling assumption can be traced to a source, and readers can see where our setup differs from the original papers.
+
+# Decisions log
+
+Why the project is built the way it is. Each decision says what we chose and why. Limitations are listed separately.
+
+## Decisions
+
+### D1. Two data layers
+Investable ETFs (Yahoo Finance) for recent history and implementable portfolios; long-history series (FRED, Ken French) for older crises the ETFs don't cover.
+
+### D2. Adjusted prices
+Prices are adjusted for dividends and splits (auto_adjust=True), so returns include income. Without this, bond and dividend-paying ETFs would look like steady losers.
+
+### D3. Month-end prices
+Returns are monthly, using the last price of each month. Averaging prices within a month would smooth returns and create false autocorrelation (Working, 1960).
+
+### D4. Simple returns
+r_t = P_t / P_{t-1} - 1.
+
+### D5. No filling of missing prices
+Missing prices stay missing (fill_method=None). Filling them would create fake 0% returns, which understate volatility and correlation.
+
+### D6. Incomplete months are dropped
+If the latest month is still in progress, it is removed so a partial month isn't treated as a full one.
+
+### D7. Only fully empty rows are dropped
+Rows are removed only if every asset is missing (dropna(how="all")), so assets with shorter histories keep their data.
+
+## Limitations
+
+### L1. Short histories
+Many ETFs start around 2007, so they miss earlier crises.
+
+### L2. Survivorship
+The universe uses ETFs that exist today; funds that closed are not included.
+
+### L3. ETFs are not indices
+ETF returns include fees and tracking error.
+
+### L4. Yahoo Finance data
+Free data is fine for research but not a professional-grade source.
