@@ -37,6 +37,10 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Why:** Duration is a linear approximation of a convex price-yield relationship. It is accurate for small moves but overstates losses and understates gains when yields move a lot, which is exactly the kind of month stress tests focus on (1979-1981, March 2020, 2022). A duration-based version is kept in the code as a cross-check.
 
+**Evidence:** In 1979-1981 the duration shortcut understated the exact monthly return in almost every month: it overstated losses (February 1980: -8.52% vs -7.89% exact) and understated gains (April 1980: +11.56% vs +12.35% exact). Gaps were close to zero in calm months and reached 0.5 to 0.8 percentage points in the largest yield moves, including October 1979 and November 2008.
+
+- Ignores roll-down: the bond is repriced at the 10-year yield even though it has slightly less than 10 years left. When the yield curve slopes upward, this understates returns. Against IEF (Aug 2002 to Dec 2026, 293 months), our series had a correlation of 0.99 and higher volatility (7.6% vs 6.7% a year, consistent with a longer duration), but a lower average return (3.1% vs 3.6% a year), which is consistent with missing roll-down.
+
 ### D10. Literature is documented before the code that depends on it
 **Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
 
