@@ -84,3 +84,5 @@ $$r_t = \frac{y^{10}_{t-1}}{12} + (P_t - 1)$$
 **Roll-down.** As a bond ages, it is priced at the yield for its shorter remaining maturity. When the curve slopes upward, that yield is lower, so the price rises even if the curve does not move. When the curve is inverted, the same formula gives a loss.
 
 **Example.** Last month's 10-year yield is 4.00%. Today the 7-year is 3.80% and the 10-year is 4.10%. The slope is 0.10 points per year of maturity, so the aged bond is priced at 4.0917%. Its price is 0.9926, and the return is 0.33% - 0.74% = -0.41%. Pricing it at the full 10-year yield would give -0.47%.
+
+**Validation.** The constructed series is checked against IEF over the period where both exist. See results.md, R1.
