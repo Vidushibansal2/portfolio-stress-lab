@@ -28,29 +28,42 @@ def bond_price(coupon_rate, yield_rate, maturity_years, freq=2):
     return c * (1 - discount) / r + discount
 
 
-def bond_returns_from_yields(yields_pct, maturity_years=10):
+def bond_returns_from_yields(yields_pct, maturity_years=10,
+                             short_yields_pct=None, short_maturity_years=7):
     """
     Monthly total returns of a constant-maturity bond from monthly yields.
 
-    yields_pct: month-end yields in percent (FRED format, 4.25 = 4.25%).
+    yields_pct: month-end yields in percent (4.25 = 4.25%).
+    short_yields_pct: month-end yields of a shorter maturity (e.g. 7-year).
+        If given, the aged bond is priced at a yield interpolated between the
+        two maturities, which captures roll-down. If None, it is priced at the
+        full-maturity yield, which ignores roll-down.
     Returns a Series of monthly returns as decimals (0.01 = 1%).
     The first month is NaN because it has no previous yield.
     """
     y = yields_pct / 100.0             # convert percent to decimal
-    y_prev = y.shift(1)                # last month's yield
+    y_prev = y.shift(1)                # last month's yield = our coupon
+    aged_maturity = maturity_years - 1 / 12   # one month has passed
 
-    # Bought last month at par, so the coupon equals last month's yield.
-    # One month later, maturity is one month shorter; reprice at today's yield.
+    if short_yields_pct is None:
+        y_now = y                      # old method: no roll-down
+    else:
+        y_short = short_yields_pct / 100.0
+        # Yield change per year of maturity, on today's curve
+        slope = (y - y_short) / (maturity_years - short_maturity_years)
+        # Step back one month from the 10-year point along that line
+        y_now = y - slope * (maturity_years - aged_maturity)
+
+    # Bought last month at par; reprice at today's yield for the aged bond.
     price_now = bond_price(
         coupon_rate=y_prev,
-        yield_rate=y,
-        maturity_years=maturity_years - 1 / 12,
+        yield_rate=y_now,
+        maturity_years=aged_maturity,
     )
     price_change = price_now - 1.0     # bought at a price of 1 (par)
     income = y_prev / 12               # one month of coupon income
 
     return (income + price_change).rename(f"bond_{maturity_years}y")
-
 
 def bond_returns_duration_approx(yields_pct, maturity_years=10):
     """

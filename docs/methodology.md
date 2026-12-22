@@ -62,3 +62,25 @@ If data is loaded before a month has ended, the final row carries that month's e
 - **Private markets.** True private equity and private credit indices are licensed data. The listed proxies used here (PSP, BIZD) trade daily and behave more like equities, which is why private markets are modeled through cash flows instead (section 7).
 - **Base currency.** All returns are in US dollars; results for investors in other currencies will differ.
 - **Data source.** Yahoo Finance data is suitable for research and education. Commercial use would require licensed data.
+
+### 1.7 Long-history bond returns
+
+Bond ETFs only start in 2002, so earlier Treasury returns are built from month-end constant-maturity yields. Each month we buy a new 10-year bond at par, hold it for one month, then sell it and buy a new one.
+
+**Coupon.** A bond bought at par has a coupon equal to its yield, so the coupon is last month's 10-year yield, $y^{10}_{t-1}$.
+
+**Yield of the aged bond.** After one month the bond has $m = 10 - \tfrac{1}{12}$ years left. No yield is published for that maturity, so it is interpolated linearly between today's 7-year and 10-year yields:
+
+$$y^{m}_t = y^{10}_t - \frac{y^{10}_t - y^{7}_t}{10 - 7} \times \frac{1}{12}$$
+
+**Price.** Per 1 of face value, with semiannual coupons and $n = 2m$ periods left:
+
+$$P_t = \frac{y^{10}_{t-1}}{2} \cdot \frac{1 - (1 + y^{m}_t/2)^{-n}}{y^{m}_t/2} + (1 + y^{m}_t/2)^{-n}$$
+
+**Monthly return.** Income plus price change:
+
+$$r_t = \frac{y^{10}_{t-1}}{12} + (P_t - 1)$$
+
+**Roll-down.** As a bond ages, it is priced at the yield for its shorter remaining maturity. When the curve slopes upward, that yield is lower, so the price rises even if the curve does not move. When the curve is inverted, the same formula gives a loss.
+
+**Example.** Last month's 10-year yield is 4.00%. Today the 7-year is 3.80% and the 10-year is 4.10%. The slope is 0.10 points per year of maturity, so the aged bond is priced at 4.0917%. Its price is 0.9926, and the return is 0.33% - 0.74% = -0.41%. Pricing it at the full 10-year yield would give -0.47%.
