@@ -65,6 +65,8 @@ If data is loaded before a month has ended, the final row carries that month's e
 
 ### 1.7 Long-history bond returns
 
+Building bond returns from published yields follows Swinkels (2019). We differ by repricing the bond from its cash flows and by including roll-down.
+
 Bond ETFs only start in 2002, so earlier Treasury returns are built from month-end constant-maturity yields. Each month we buy a new 10-year bond at par, hold it for one month, then sell it and buy a new one.
 
 **Coupon.** A bond bought at par has a coupon equal to its yield, so the coupon is last month's 10-year yield, $y^{10}_{t-1}$.
