@@ -63,7 +63,7 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 ### D13. Crisis months are defined by a VIX percentile
 **Decision:** The daily VIX is averaged by month. Months above the 90th percentile of the sample, which begins in January 1990, are classified as crisis months and all others as calm. The analysis is repeated at the 95th and 80th percentiles.
 
-**Why:** A percentile is based on the data, while a fixed level such as 30 is a market convention. The 90th percentile gives about 44 crisis months, enough to estimate correlations while keeping the group unusual. The 80th percentile tests whether relevant months were left out, and the 95th whether milder months dilute the result. The rule was set before the VIX data was examined.
+**Why:** A percentile fixes the number of crisis months in advance and can be applied to any stress measure, including the returns-based measure needed for the 1970s. A fixed level such as 30 is a market convention specific to the VIX, and the number of months above it is not known in advance. The 90th percentile gives about 44 crisis months, enough to estimate correlations while keeping the group unusual. The 80th percentile tests whether relevant months were left out, and the 95th whether milder months dilute the result. The rule was set before the VIX data was examined.
 
 **Limitation:** Months close to the threshold are classified differently despite similar conditions. The threshold uses the full sample, so it is suitable for historical analysis but would introduce look-ahead bias in a backtest. The VIX does not cover the 1970s.
 
