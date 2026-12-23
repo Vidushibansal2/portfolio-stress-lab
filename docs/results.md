@@ -36,3 +36,21 @@ What we found, with the data and dates behind each number. Formulas are in metho
 **Interpretation:** The difference is close to BIL's annual fee. BIL also holds shorter bills, which may account for the remaining difference in timing. Neither effect was tested separately.
 
 **Source:** Federal Reserve H.15 and Yahoo Finance, December 2026. Code: `src/cash.py`; notebook 01, Check 7.
+
+## R3. Ken French's market and risk-free series are consistent with independent sources
+
+**Question:** Can Ken French's series represent US stocks and the risk-free rate in periods before ETFs existed?
+
+**Test:** The market series is compared with SPY from February 1993 to October 2026 (405 months). The risk-free rate is compared with the series constructed from Federal Reserve yields (R2) from October 1981 to October 2026 (541 months).
+
+| | French market | SPY | French risk-free | Constructed |
+|---|---|---|---|---|
+| Average annual return | 11.54% | 11.35% | 3.63% | 3.82% |
+| Annual volatility | 15.22% | 14.71% | - | - |
+| Correlation | 0.99 | - | 0.99 | - |
+
+**Result:** Both series closely track their benchmarks.
+
+**Interpretation:** The French market series includes smaller companies and has no fees, which is consistent with its slightly higher return and volatility. The constructed risk-free rate is higher because it uses 3-month bills instead of 1-month bills.
+
+**Source:** Ken French's data library (October 2026 release), Federal Reserve H.15 and Yahoo Finance. Code: `src/french.py`; notebook 01, Checks 8 and 9.
