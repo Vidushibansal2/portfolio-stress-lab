@@ -55,7 +55,7 @@ If data is loaded before a month has ended, the final row carries that month's e
 
 ### 1.6 Limitations
 
-- **Short histories.** Most ETFs begin in the 2000s, and several after 2008, so their own data does not cover earlier crises. Longer history for rates, inflation and equity factors comes from FRED and the Fama-French data library (section 1.7, to follow).
+- **Short histories.** Most ETFs begin in the 2000s, and several after 2008, so their own data does not cover earlier crises. Longer history for rates, inflation and equity factors comes from FRED and the Fama-French data library (Treasury returns: section 1.7; inflation and equity factors: to follow).
 - **Survivorship.** Funds that closed are absent from the data. The effect is small for broad index ETFs but is not zero.
 - **ETFs are not their indices.** Fees and tracking error make each fund's return differ slightly from the market it represents.
 - **Bitcoin** has no meaningful history before 2014 in this source and is not backfilled.
@@ -63,30 +63,50 @@ If data is loaded before a month has ended, the final row carries that month's e
 - **Base currency.** All returns are in US dollars; results for investors in other currencies will differ.
 - **Data source.** Yahoo Finance data is suitable for research and education. Commercial use would require licensed data.
 
-### 1.7 Long-history bond returns
+### 1.7 Long-history Treasury returns
 
-Building bond returns from published yields follows Swinkels (2019). We differ by repricing the bond from its cash flows and by including roll-down.
+Bond ETFs begin in 2002 and do not cover the inflation of the 1970s or the rate shock of 1979-1981. For earlier periods, monthly returns on a 10-year Treasury bond are constructed from Federal Reserve constant-maturity yields, following Swinkels (2019) with two changes: the bond is fully repriced instead of approximated with duration, and roll-down is included.
 
-Bond ETFs only start in 2002, so earlier Treasury returns are built from month-end constant-maturity yields. Each month we buy a new 10-year bond at par, hold it for one month, then sell it and buy a new one.
+**Approach.** At each month-end, a new 10-year bond is bought at par. One month later it is repriced at current yields and replaced with a new 10-year bond. This keeps the maturity of the series constant.
 
-**Coupon.** A bond bought at par has a coupon equal to its yield, so the coupon is last month's 10-year yield, $y^{10}_{t-1}$.
+**Coupon.** A bond bought at par pays a coupon equal to its yield at purchase, $y^{10}_{t-1}$.
 
-**Yield of the aged bond.** After one month the bond has $m = 10 - \tfrac{1}{12}$ years left. No yield is published for that maturity, so it is read off a smooth curve through today's 5-year, 7-year and 10-year yields (Lagrange interpolation):
+**Yield after one month.** The bond then has $m = 10 - \tfrac{1}{12}$ years to maturity. The Federal Reserve does not publish a yield for this maturity, so it is estimated by fitting a curve through the 5-, 7- and 10-year yields (Lagrange interpolation):
 
-$$y^{m}_t = w_5\, y^{5}_t + w_7\, y^{7}_t + w_{10}\, y^{10}_t, \qquad w_i = \prod_{j \neq i} \frac{m - j}{i - j}$$
+$$y^{m}_t = \sum_{i \in \{5, 7, 10\}} w_i\, y^{i}_t, \qquad w_i = \prod_{j \neq i} \frac{m - j}{i - j}$$
 
-where $i$ and $j$ are the maturities 5, 7 and 10. The weights are about -0.024, 0.068 and 0.956, and add up to 1. A straight line between the 7-year and 10-year yields was used at first, but the yield curve usually flattens towards 10 years, so the line overstated roll-down (decision D9).
+The weights are approximately -0.024, 0.068 and 0.956.
 
-**Price.** Per 1 of face value, with semiannual coupons and $n = 2m$ periods left:
+**Price.** With semiannual coupons and $n = 2m$ remaining periods, the price per 1 of face value is:
 
 $$P_t = \frac{y^{10}_{t-1}}{2} \cdot \frac{1 - (1 + y^{m}_t/2)^{-n}}{y^{m}_t/2} + (1 + y^{m}_t/2)^{-n}$$
 
-**Monthly return.** Income plus price change:
+**Return.** The monthly return is coupon income plus the change in price:
 
 $$r_t = \frac{y^{10}_{t-1}}{12} + (P_t - 1)$$
 
-**Roll-down.** As a bond ages, it is priced at the yield for its shorter remaining maturity. When the curve slopes upward, that yield is lower, so the price rises even if the curve does not move. When the curve is inverted, the same formula gives a loss.
+**Roll-down.** As a bond ages, it is priced at the yield for a shorter maturity. This raises its price when the yield curve slopes upward and lowers it when the curve is inverted.
 
-**Example.** Last month's 10-year yield is 4.00%. Today the 5-year is 3.50%, the 7-year is 3.80% and the 10-year is 4.10%. The curve gives 4.0941% for the aged bond. Its price is 0.9924, and the return is 0.33% - 0.76% = -0.43%. Pricing it at the full 10-year yield would give -0.47%.
+**Example.** The 10-year yield was 4.00% at purchase. One month later, the 5-, 7- and 10-year yields are 3.50%, 3.80% and 4.10%. The estimated yield is 4.0941%, the price is 0.9924 and the return is -0.43%. Without roll-down, the return would be -0.47%.
 
-**Validation.** The constructed series is checked against IEF over the period where both exist. See results.md, R1.
+**Validation.** The series is compared with IEF, a 7-10 year Treasury ETF, in results.md (R1).
+
+### 1.8 Risk-free rate
+
+The risk-free rate is the benchmark for measuring reward for risk: an asset's excess return is its return minus the risk-free rate over the same period. It is an input to the optimizer and to every Sharpe ratio in this project. We use the return on short-term US Treasury bills, the standard proxy in the literature.
+
+**Calculation.** The Federal Reserve publishes the 3-month Treasury bill yield, $y^{3m}$, as an annual rate. The risk-free return for month $t$ is the yield at the end of the previous month, divided by 12:
+
+$$r^{f}_t = \frac{y^{3m}_{t-1}}{12}$$
+
+The previous month's yield is used because an investor knows the rate at the time of purchase. This matches Fama and French (1993), who use a bill rate observed at the start of each month, and avoids look-ahead bias.
+
+**Excess return.** For an asset with return $r_t$:
+
+$$r^{e}_t = r_t - r^{f}_t$$
+
+**Example.** A yield of 4.40% at the end of November gives a risk-free return of 0.367% for December. An asset that returned 1.00% in December had an excess return of 0.633%.
+
+**Limitations.** Holding a 3-month bill for one month carries a small price risk, which this method ignores. The yield series begins in September 1981, so the first return is for October 1981.
+
+**Validation.** The series is compared with BIL, a Treasury bill ETF, in results.md (R2).
