@@ -39,7 +39,7 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Evidence:** In 1979-1981 the duration shortcut understated the exact monthly return in almost every month: it overstated losses (February 1980: -8.52% vs -7.89% exact) and understated gains (April 1980: +11.56% vs +12.35% exact). Gaps were close to zero in calm months and reached 0.5 to 0.8 percentage points in the largest yield moves, including October 1979 and November 2008.
 
-- Ignores roll-down: the bond is repriced at the 10-year yield even though it has slightly less than 10 years left. When the yield curve slopes upward, this understates returns. Against IEF (Aug 2002 to Dec 2026, 293 months), our series had a correlation of 0.99 and higher volatility (7.6% vs 6.7% a year, consistent with a longer duration), but a lower average return (3.1% vs 3.6% a year), which is consistent with missing roll-down.
+**Roll-down:** The first version repriced the aged bond at the full 10-year yield, which ignored roll-down and averaged 3.2% a year against 3.6% for IEF. The bond is now priced at a yield interpolated between the 7-year and 10-year yields, which raises the average to 3.9%. The 7-year series starts in July 1969, so earlier months are not covered by this method. The size of the effect is uncertain: it is estimated with a straight line between the two yields, and the resulting average return is above both IEF and CRSP, so it may be overstated (see Swinkels, 2019, in literature.md).
 
 ### D10. Literature is documented before the code that depends on it
 **Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.

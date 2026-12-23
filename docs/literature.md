@@ -18,3 +18,18 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 - Only 100 iterations per setting, so the reported maximum losses are noisy.
 - The largest error size tested (20% of the mean) is smaller than the estimation error implied by ten years of monthly data, so the results are likely conservative.
 - Errors are independent across assets and parameters are assumed constant over time.
+
+## Swinkels (2019)
+
+**Citation:** Swinkels, L. (2019). Treasury Bond Return Data Starting in 1962. *Data*, 4(3), 91. https://doi.org/10.3390/data4030091
+
+**Summary:** The Fed publishes Treasury yields for free, but monthly bond returns usually have to be bought. Swinkels turns the month-end 10-year yield into monthly returns using duration and convexity, and compares the result with four commercial series.
+
+**Key result:** His series is close to all four (R-squared of 0.93 to 0.998), so returns built from public yields are good enough for research.
+
+**How we use it:** It supports building our long-history bond returns from yields, and using month-end yields instead of monthly averages. His later spreadsheet reprices the bond exactly, as we do.
+
+**Limits and how we differ:**
+- The paper estimates price changes. We calculate them from the bond's cash flows, which matters most in large rate moves.
+- He leaves out roll-down and we include it. Roll-down is real, but its size is uncertain: we estimate it with a straight line between the 7-year and 10-year yields, and our average return ends up above both CRSP and IEF, so we may be overstating it.
+- The method ignores defaults, so it only suits government bonds.
