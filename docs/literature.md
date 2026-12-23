@@ -31,5 +31,5 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 
 **Limits and how we differ:**
 - The paper estimates price changes. We calculate them from the bond's cash flows, which matters most in large rate moves.
-- He leaves out roll-down and we include it. Roll-down is real, but its size is uncertain: we estimate it with a straight line between the 7-year and 10-year yields, and our average return ends up above both CRSP and IEF, so we may be overstating it.
+- He leaves out roll-down and we include it. Roll-down is real, but its size has to be estimated. We read the aged bond's yield off a curve through the 5, 7 and 10-year yields. For 1973 to 2018 our average return is 7.43% a year, against 7.25% without roll-down and 7.26% for CRSP.
 - The method ignores defaults, so it only suits government bonds.
