@@ -110,3 +110,37 @@ $$r^{e}_t = r_t - r^{f}_t$$
 **Limitations.** Holding a 3-month bill for one month carries a small price risk, which this method ignores. The yield series begins in September 1981, so the first return is for October 1981.
 
 **Validation.** The series is compared with BIL, a Treasury bill ETF, in results.md (R2).
+
+### 1.9 Long-history stock returns and risk-free rate
+
+SPY begins in 1993 and the Federal Reserve's 3-month bill series in 1981. For earlier periods, US stock returns and the risk-free rate are taken from Ken French's data library, which covers July 1926 onward.
+
+**Calculation.** The library reports the market return in excess of the risk-free rate. The total market return is recovered by adding the risk-free rate back:
+
+$$r^{m}_t = (r^{m}_t - r^{f}_t) + r^{f}_t$$
+
+**Use.** The French risk-free rate is the main series because it covers the 1970s. The series in section 1.8 serves as a cross-check. Where ETF data exists, SPY is used for US large-cap stocks.
+
+**Validation.** Both series are compared with independent sources in results.md (R3).
+
+### 1.10 Inflation and real returns
+
+A nominal return measures the change in money, and a real return measures the change in purchasing power. Inflation is calculated from the Consumer Price Index (FRED series CPIAUCNS, all items, not seasonally adjusted), available monthly from January 1913.
+
+**Calculation.** With $CPI_t$ the index level in month $t$:
+
+$$\pi_t = \frac{CPI_t}{CPI_{t-1}} - 1, \qquad r^{real}_t = \frac{1 + r_t}{1 + \pi_t} - 1$$
+
+**Missing month.** The October 2025 index was not published because of the US government shutdown. It is estimated by assuming equal inflation in October and November 2025, so the change from September to November is exact.
+
+**Example.** From December 1972 to December 1974, US stocks returned -41.8% and prices rose 22.1%. The real return was 0.582 / 1.221 - 1 = -52.3%.
+
+### 1.11 Calm and crisis months
+
+Volatility and correlation can differ between calm and stressed markets. To measure them separately, each month is classified using the VIX (FRED series VIXCLS), the market's expectation of S&P 500 volatility over the next 30 days, implied by option prices.
+
+**Classification.** The daily VIX is averaged within each month. A month is classified as a crisis month if its average is above the 90th percentile of the sample (decision D13).
+
+**Result.** From January 1990 to December 2026, the threshold is 28.1 and 45 of 444 months are classified as crisis months. They cluster in 2001-2002, 2008-2009, 2011 and 2020.
+
+**Limitations.** The VIX measures the level of stress, not its cause. Growth and inflation crises are grouped together, although the stock-bond correlation can differ between them. The series does not cover the 1970s.
