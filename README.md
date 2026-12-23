@@ -12,7 +12,7 @@ For research and education only. This is not investment advice.
 |---|---|---|
 | `universe.py` | Lists the 22 ETFs and what each one represents | `UNIVERSE`: dictionary of tickers and descriptions |
 | `data_loader.py` | Downloads ETF prices, turns them into monthly returns and checks them | `load_monthly_returns`: prices to monthly returns<br>`first_valid_dates`: when each asset's history starts<br>`drop_partial_month`: removes an unfinished month<br>`find_internal_gaps`: finds missing months |
-| `bonds.py` | Builds long-history bond returns from Treasury yields | `bond_price`: price of a bond from its yield<br>`bond_returns_from_yields`: monthly returns, with roll-down<br>`bond_returns_duration_approx`: duration shortcut, for comparison |
+| `bonds.py` | Builds long-history bond returns from Treasury yields | `bond_price`: price of a bond from its yield<br>`yield_from_curve`: estimates a yield the Fed does not publish<br>`bond_returns_from_yields`: monthly returns, with roll-down<br>`bond_returns_duration_approx`: duration shortcut, for comparison |
 | `cash.py` | Builds the monthly risk-free rate from T-bill yields | `tbill_returns_from_yields`: annual yields to monthly returns |
 
 ### Notebooks

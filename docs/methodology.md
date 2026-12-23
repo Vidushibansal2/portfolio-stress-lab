@@ -71,9 +71,11 @@ Bond ETFs only start in 2002, so earlier Treasury returns are built from month-e
 
 **Coupon.** A bond bought at par has a coupon equal to its yield, so the coupon is last month's 10-year yield, $y^{10}_{t-1}$.
 
-**Yield of the aged bond.** After one month the bond has $m = 10 - \tfrac{1}{12}$ years left. No yield is published for that maturity, so it is interpolated linearly between today's 7-year and 10-year yields:
+**Yield of the aged bond.** After one month the bond has $m = 10 - \tfrac{1}{12}$ years left. No yield is published for that maturity, so it is read off a smooth curve through today's 5-year, 7-year and 10-year yields (Lagrange interpolation):
 
-$$y^{m}_t = y^{10}_t - \frac{y^{10}_t - y^{7}_t}{10 - 7} \times \frac{1}{12}$$
+$$y^{m}_t = w_5\, y^{5}_t + w_7\, y^{7}_t + w_{10}\, y^{10}_t, \qquad w_i = \prod_{j \neq i} \frac{m - j}{i - j}$$
+
+where $i$ and $j$ are the maturities 5, 7 and 10. The weights are about -0.024, 0.068 and 0.956, and add up to 1. A straight line between the 7-year and 10-year yields was used at first, but the yield curve usually flattens towards 10 years, so the line overstated roll-down (decision D9).
 
 **Price.** Per 1 of face value, with semiannual coupons and $n = 2m$ periods left:
 
@@ -85,6 +87,6 @@ $$r_t = \frac{y^{10}_{t-1}}{12} + (P_t - 1)$$
 
 **Roll-down.** As a bond ages, it is priced at the yield for its shorter remaining maturity. When the curve slopes upward, that yield is lower, so the price rises even if the curve does not move. When the curve is inverted, the same formula gives a loss.
 
-**Example.** Last month's 10-year yield is 4.00%. Today the 7-year is 3.80% and the 10-year is 4.10%. The slope is 0.10 points per year of maturity, so the aged bond is priced at 4.0917%. Its price is 0.9926, and the return is 0.33% - 0.74% = -0.41%. Pricing it at the full 10-year yield would give -0.47%.
+**Example.** Last month's 10-year yield is 4.00%. Today the 5-year is 3.50%, the 7-year is 3.80% and the 10-year is 4.10%. The curve gives 4.0941% for the aged bond. Its price is 0.9924, and the return is 0.33% - 0.76% = -0.43%. Pricing it at the full 10-year yield would give -0.47%.
 
 **Validation.** The constructed series is checked against IEF over the period where both exist. See results.md, R1.

@@ -28,8 +28,29 @@ def bond_price(coupon_rate, yield_rate, maturity_years, freq=2):
     return c * (1 - discount) / r + discount
 
 
+def yield_from_curve(yields_by_maturity, target_maturity):
+    """
+    Estimate the yield at a maturity the Fed does not publish.
+
+    yields_by_maturity: DataFrame with one column per maturity in years,
+        e.g. columns 5, 7 and 10. Rows are dates.
+    Fits the one smooth curve that passes through every published point
+    (Lagrange interpolation): two points give a straight line, three a parabola.
+    """
+    result = 0.0
+    for m in yields_by_maturity.columns:
+        # Weight of this point: 1 at its own maturity, 0 at the others.
+        weight = 1.0
+        for other in yields_by_maturity.columns:
+            if other != m:
+                weight *= (target_maturity - other) / (m - other)
+        result = result + weight * yields_by_maturity[m]
+    return result
+
+
 def bond_returns_from_yields(yields_pct, maturity_years=10,
-                             short_yields_pct=None, short_maturity_years=7):
+                             short_yields_pct=None, short_maturity_years=7,
+                             aged_yields_pct=None):
     """
     Monthly total returns of a constant-maturity bond from monthly yields.
 
@@ -38,6 +59,8 @@ def bond_returns_from_yields(yields_pct, maturity_years=10,
         If given, the aged bond is priced at a yield interpolated between the
         two maturities, which captures roll-down. If None, it is priced at the
         full-maturity yield, which ignores roll-down.
+    aged_yields_pct: yields already estimated for the aged bond, e.g. from
+        yield_from_curve. If given, these are used directly.
     Returns a Series of monthly returns as decimals (0.01 = 1%).
     The first month is NaN because it has no previous yield.
     """
@@ -45,7 +68,9 @@ def bond_returns_from_yields(yields_pct, maturity_years=10,
     y_prev = y.shift(1)                # last month's yield = our coupon
     aged_maturity = maturity_years - 1 / 12   # one month has passed
 
-    if short_yields_pct is None:
+    if aged_yields_pct is not None:
+        y_now = aged_yields_pct / 100.0   # roll-down from the fitted curve
+    elif short_yields_pct is None:
         y_now = y                      # old method: no roll-down
     else:
         y_short = short_yields_pct / 100.0
