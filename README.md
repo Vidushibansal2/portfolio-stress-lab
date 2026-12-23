@@ -21,6 +21,16 @@ For research and education only. This is not investment advice.
 |---|---|
 | `01_data_check.ipynb` | Checks that the ETF, bond and T-bill returns can be trusted |
 
+### Tests (`tests/`)
+
+| File | What it checks |
+|---|---|
+| `test_bonds.py` | Pricing, monthly returns against published data, roll-down, duration |
+| `test_cash.py` | The risk-free rate uses last month's yield |
+| `test_data_loader.py` | Month-end returns, unfinished months, missing prices |
+
+Run them with `python -m pytest`.
+
 ### Docs
 
 | File | Question it answers |
