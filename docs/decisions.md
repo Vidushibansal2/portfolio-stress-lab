@@ -37,14 +37,28 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Why:** Duration is a linear approximation of a convex price-yield relationship. It is accurate for small moves but overstates losses and understates gains when yields move a lot, which is exactly the kind of month stress tests focus on (1979-1981, March 2020, 2022). A duration-based version is kept in the code as a cross-check.
 
-**Evidence:** In 1979-1981 the duration shortcut understated the exact monthly return in almost every month: it overstated losses (February 1980: -8.52% vs -7.89% exact) and understated gains (April 1980: +11.56% vs +12.35% exact). Gaps were close to zero in calm months and reached 0.5 to 0.8 percentage points in the largest yield moves, including October 1979 and November 2008.
-
-**Roll-down:** The first version repriced the aged bond at the full 10-year yield, which ignored roll-down and averaged 3.16% a year against 3.61% for IEF (August 2002 to November 2026). The second used a straight line between the 7-year and 10-year yields and averaged 3.92%. The yield curve flattens towards 10 years (from 1973 to 2018 it rose 0.12 points per year of maturity between 5 and 7 years, but 0.06 between 7 and 10), so the line overstated the effect. We now fit a curve through the 5, 7 and 10-year yields, which averages 3.62%. For 1973 to 2018 it gives 7.43%, against 7.26% for CRSP as reported by Swinkels (2019), so the size of the effect is still uncertain. The 7-year series starts in July 1969, so earlier months are not covered.
+**Evidence:** The largest differences occur in the most volatile months. In February 1980 the duration estimate was -8.52%, against -7.89% with full repricing. In April 1980 it was +11.56%, against +12.35%. In calm months the two methods are nearly identical.
 
 ### D10. Literature is documented before the code that depends on it
 **Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
 
 **Why:** So every modeling assumption can be traced to a source, and readers can see where our setup differs from the original papers.
+
+### D11. The risk-free rate is time-varying and based on Treasury bills
+**Decision:** Excess returns are calculated with the Treasury bill return for the same month, not with a single average rate.
+
+**Why:** Treasury bill yields ranged from about 15% in 1981 to near zero in the 2010s. A constant rate would overstate excess returns when rates were high and understate them when rates were low.
+
+**Note:** The Federal Reserve's 3-month series begins in September 1981 and does not cover the 1970s. A longer series from Ken French's data library is planned as the main source, with this one kept as a cross-check.
+
+### D12. Roll-down is estimated from a fitted yield curve
+**Decision:** The bond is repriced at a yield for 9 years and 11 months, estimated from a curve through the 5-, 7- and 10-year yields.
+
+**Alternatives considered:** Repricing at the 10-year yield ignores roll-down and understates returns relative to IEF. Linear interpolation between the 7- and 10-year yields overstates roll-down, because the yield curve typically flattens as maturity approaches 10 years.
+
+**Evidence:** From August 2002 to November 2026, average annual returns were 3.16% without roll-down, 3.92% with linear interpolation and 3.62% with the fitted curve, against 3.61% for IEF. From 1973 to 2018, the fitted curve gives 7.43%, against 7.26% for the CRSP series reported by Swinkels (2019).
+
+**Limitation:** The size of roll-down is an estimate. The 7-year yield begins in July 1969, so earlier months are not covered.
 
 ## Limitations
 
@@ -66,6 +80,3 @@ Free data is fine for research but not a professional-grade source.
 - Ignores transaction costs and fund fees.
 - Some long Treasuries issued before 1985 were callable; we treat all as non-callable.
 - The price formula allows a fractional number of coupon periods, a small simplification for mid-period pricing.
-
-
-
