@@ -23,13 +23,31 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 
 **Citation:** Swinkels, L. (2019). Treasury Bond Return Data Starting in 1962. *Data*, 4(3), 91. https://doi.org/10.3390/data4030091
 
-**Summary:** The Fed publishes Treasury yields for free, but monthly bond returns usually have to be bought. Swinkels turns the month-end 10-year yield into monthly returns using duration and convexity, and compares the result with four commercial series.
+**Summary:** The paper builds monthly returns for a 10-year US Treasury bond from Federal Reserve yields, starting in 1962. Price changes are estimated with duration and convexity. The results are compared with four commercial datasets.
 
-**Key result:** His series is close to all four (R-squared of 0.93 to 0.998), so returns built from public yields are good enough for research.
+**Key result:** The series closely tracks all four datasets, with R-squared values between 0.93 and 0.998. Public yield data is therefore sufficient to construct reliable Treasury returns.
 
-**How we use it:** It supports building our long-history bond returns from yields, and using month-end yields instead of monthly averages. His later spreadsheet reprices the bond exactly, as we do.
+**How we use it:** It is the basis for our long-history Treasury returns. The author's later dataset uses full repricing, as we do.
 
 **Limits and how we differ:**
-- The paper estimates price changes. We calculate them from the bond's cash flows, which matters most in large rate moves.
-- He leaves out roll-down and we include it. Roll-down is real, but its size has to be estimated. We read the aged bond's yield off a curve through the 5, 7 and 10-year yields. For 1973 to 2018 our average return is 7.43% a year, against 7.25% without roll-down and 7.26% for CRSP.
-- The method ignores defaults, so it only suits government bonds.
+- Duration and convexity are approximations, and are least accurate when yields move sharply. We use full repricing.
+- Roll-down is excluded. We estimate it from a fitted yield curve (decision D12).
+- Default risk is not modeled, so the method applies only to government bonds.
+
+## Fama and French (1993)
+
+**Citation:** Fama, E. F., and French, K. R. (1993). Common risk factors in the returns on stocks and bonds. *Journal of Financial Economics*, 33(1), 3-56.
+
+**Summary:** The paper tests whether a few systematic risk factors explain returns on US stocks and bonds from 1963 to 1991. It identifies five: market, size and value for stocks, and term and default for bonds.
+
+**Key result:** The three stock factors explain over 90% of the variation in returns for 21 of 25 stock portfolios. Average returns are much harder to estimate. The market premium was 0.43% a month with a volatility of 4.54%, and is not statistically significant at the 5% level (t-statistic 1.76).
+
+**How we use it:**
+- Excess returns are measured over the Treasury bill rate known at the start of each month (decision D11).
+- Holding more stocks reduces idiosyncratic risk but not systematic risk. This supports diversifying across asset classes.
+- Historical average returns carry large estimation error. This supports using Black-Litterman instead of historical means.
+
+**Limits and how we differ:**
+- The data covers US stocks and bonds only and ends in 1991.
+- Factor exposures are assumed to be constant. We test whether correlations change in a crisis.
+- Private assets and liquidity risk are not covered.
