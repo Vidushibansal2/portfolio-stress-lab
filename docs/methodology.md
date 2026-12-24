@@ -144,3 +144,29 @@ Volatility and correlation can differ between calm and stressed markets. To meas
 **Result.** From January 1990 to December 2026, the threshold is 28.1 and 45 of 444 months are classified as crisis months. They cluster in 2001-2002, 2008-2009, 2011 and 2020.
 
 **Limitations.** The VIX measures the level of stress, not its cause. Growth and inflation crises are grouped together, although the stock-bond correlation can differ between them. The series does not cover the 1970s.
+
+## 2. Portfolio construction
+
+### 2.1 Mean-variance optimization
+
+The portfolio is built with the mean-variance framework of Markowitz (1952), which judges a portfolio on its expected return and its variance. Markowitz identifies the set of efficient portfolios but does not select one. This project selects the portfolio with the highest compound annual growth rate (CAGR) within a fixed risk limit.
+
+**Inputs.** The optimizer needs the expected return of each asset, $\mu$, and the covariance matrix, $\Sigma$, which describes how the assets move together. Both are estimated from the monthly total returns of 19 ETFs from January 2008 to November 2026, calculated from Yahoo Finance adjusted prices (section 1.2), and annualized by multiplying by 12. The risk-free rate comes from Ken French's data library (section 1.9) and is used only for the Sharpe ratio.
+
+**Objective.** The optimizer maximizes CAGR, approximated as expected return minus half the variance:
+
+$$\max_{w} \; w^\top \mu - \tfrac{1}{2}\, w^\top \Sigma\, w$$
+
+where $w$ are the portfolio weights. CAGR is used because it reflects how wealth grows over time. Returns compound, so a loss does more damage than an equal gain repairs, and a more volatile portfolio grows more slowly than a steadier one with the same average return. The variance term captures this cost, so the objective rewards return and penalizes risk at the same time.
+
+**Constraints.**
+
+$$\sum_i w_i = 1, \qquad 0 \le w_i \le 0.25, \qquad \sqrt{w^\top \Sigma\, w} \le \sigma_{60/40}$$
+
+- *Fully invested, no short selling:* represents a long-only investor who does not borrow.
+- *Maximum weight of 25%:* limits concentration in assets whose past returns were unusually high.
+- *Volatility no higher than 60/40:* keeps risk at the level of a standard balanced portfolio (60% SPY, 40% IEF) and allows different methods to be compared at equal risk.
+
+**Solution.** The problem is convex, so the solver cannot stop at a solution that is only locally best. It is solved with CVXPY.
+
+**Limitations.** The optimizer treats its inputs as exact, although expected returns in particular are uncertain. The CAGR formula is an approximation and becomes less accurate at very high volatility.

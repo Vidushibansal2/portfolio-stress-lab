@@ -67,6 +67,25 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Months close to the threshold are classified differently despite similar conditions. The threshold uses the full sample, so it is suitable for historical analysis but would introduce look-ahead bias in a backtest. The VIX does not cover the 1970s.
 
+### D14. The optimizer maximizes CAGR at the volatility of 60/40
+**Decision:** Portfolios maximize CAGR, with volatility no higher than that of 60/40.
+
+**Why:** CAGR measures how wealth grows over time and includes the cost of volatility. It is also closely aligned with investor welfare when borrowing is not allowed, as in this project (Levy, 2026). Growth-focused portfolios tend to be more volatile and less diversified (Estrada, 2010), so volatility and individual weights are limited.
+
+**Alternatives considered:**
+- *Sharpe ratio:* the standard criterion, but it assumes that an investor can borrow to scale up a low-risk portfolio. Without borrowing, it can favor a very safe portfolio that earns little.
+- *Expected return:* ignores the cost of volatility.
+- *Probability of meeting a spending goal:* depends on the investor and is evaluated in the Monte Carlo simulation.
+
+**Limitation:** CAGR suits investors focused on long-run growth, not every investor. The 60/40 limit and the 25% maximum weight are conventions, so results are also reported at other risk levels and without the maximum weight.
+
+### D15. Portfolios are estimated on 19 assets from January 2008
+**Decision:** BIZD, Bitcoin and DBMF are excluded from the main sample.
+
+**Why:** The optimizer needs a return for every asset in every month. Including all 22 assets would start the sample in June 2019 and remove the 2008 financial crisis.
+
+**Limitation:** The sample covers one period, in which US stocks and gold performed strongly.
+
 ## Limitations
 
 ### L1. Short histories

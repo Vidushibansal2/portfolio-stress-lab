@@ -51,3 +51,54 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 - The data covers US stocks and bonds only and ends in 1991.
 - Factor exposures are assumed to be constant. We test whether correlations change in a crisis.
 - Private assets and liquidity risk are not covered.
+
+## Markowitz (1952)
+
+**Citation:** Markowitz, H. (1952). Portfolio Selection. *The Journal of Finance*, 7(1), 77-91.
+
+**Summary:** The paper rejects the rule of maximizing expected return, because it never implies diversification. It proposes that investors weigh expected return against variance, and defines efficient portfolios as those with the lowest variance for a given expected return or higher.
+
+**Key result:** Portfolio variance depends on the covariances between assets, not only on their individual variances. Diversification therefore comes from holding assets with low covariance, not from the number of assets. It cannot remove all risk, because returns are correlated.
+
+**How we use it:**
+- The optimizer minimizes variance for a required return, with weights that sum to one and no short selling.
+- Assets are selected by risk driver, which follows the paper's argument for diversifying across dissimilar industries.
+
+**Limits and how we differ:**
+- The paper is theoretical and contains no empirical test.
+- It assumes that expected returns and covariances are known. Estimation error is addressed with Ledoit-Wolf shrinkage and the Black-Litterman model.
+- Beliefs are static, while correlations can rise in a crisis. We measure calm and crisis periods separately.
+
+## Levy (2026)
+
+**Citation:** Levy, M. (2026). Mutual Fund Selection When Borrowing Is Restricted: On the Virtues of the Generalized Geometric Mean. *Financial Analysts Journal*, 82(1), 75-88.
+
+**Summary:** The paper tests whether the Sharpe ratio remains a suitable criterion for investors who cannot borrow, and proposes the geometric mean return as an alternative.
+
+**Key result:** With unlimited borrowing, ranking funds by Sharpe ratio is almost perfectly aligned with investor welfare (rank correlation of 0.999). Without borrowing, the correlation falls to 0.778, while that of the geometric mean is 0.999. The Sharpe ratio treats a low-risk and a high-risk fund as equivalent when their ratios are equal, although an investor who cannot borrow cannot scale up the low-risk fund.
+
+**How we use it:**
+- It supports maximizing CAGR instead of the Sharpe ratio, because our portfolios do not use borrowing (decision D14).
+- It provides the approximation used in the objective: expected return minus half the variance.
+
+**Limits and how we differ:**
+- The study ranks US equity mutual funds. We apply the criterion to a multi-asset portfolio, which the paper suggests but does not test.
+- Welfare is measured mainly for investors with moderate risk aversion. The most risk-averse investors were better off with broad diversification, which supports our risk limit.
+- The geometric mean estimated from past returns is a poor forecast unless it is shrunk toward the average. Our plain mean-variance portfolio does not correct for this.
+
+## Estrada (2010)
+
+**Citation:** Estrada, J. (2010). Geometric Mean Maximization: An Overlooked Portfolio Approach? Working paper, IESE Business School.
+
+**Summary:** The paper compares two ways of choosing a portfolio: maximizing the Sharpe ratio, which is the standard approach, and maximizing the geometric mean return, which targets the growth of invested capital. The comparison covers developed markets, emerging markets and asset classes.
+
+**Key result:** Portfolios that maximize the geometric mean have higher expected growth, but are more volatile and less diversified. In the out-of-sample test from 1998 to 2008, they grew faster for developed and emerging markets, but more slowly across asset classes (2.8% against 4.6% a year).
+
+**How we use it:**
+- It supports CAGR as the objective for an investor focused on long-term growth.
+- Its findings on volatility and concentration are the reason for the risk limit and the 25% maximum weight.
+
+**Limits and how we differ:**
+- The out-of-sample test covers a single ten-year period without rebalancing.
+- The asset-class result does not favor the method, which is why we compare several approaches out of sample.
+- The paper does not limit volatility or individual weights. We do.

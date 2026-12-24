@@ -54,3 +54,21 @@ What we found, with the data and dates behind each number. Formulas are in metho
 **Interpretation:** The French market series includes smaller companies and has no fees, which is consistent with its slightly higher return and volatility. The constructed risk-free rate is higher because it uses 3-month bills instead of 1-month bills.
 
 **Source:** Ken French's data library (October 2026 release), Federal Reserve H.15 and Yahoo Finance. Code: `src/french.py`; notebook 01, Checks 8 and 9.
+
+## R4. Mean-variance optimization adds little over 60/40 at the same risk
+
+**Question:** Does a mean-variance portfolio outperform simple benchmarks?
+
+**Test:** 19 assets from January 2008 to November 2026 (227 months). The portfolio is evaluated on the same data used to build it.
+
+| | Equal weight | 60/40 | MVO |
+|---|---|---|---|
+| CAGR | 4.8% | 7.7% | 8.0% |
+| Volatility | 8.7% | 9.6% | 9.6% |
+| Sharpe ratio | 0.43 | 0.71 | 0.74 |
+
+**Result:** At the same volatility, MVO has a CAGR 0.3 percentage points higher than 60/40. It holds 5 of the 19 assets, with SPY, IWM and GLD at the 25% maximum and 22.4% in UUP.
+
+**Interpretation:** The advantage is small compared with the uncertainty in average returns, about 2.2 percentage points a year for each portfolio. It is also overstated, because the test is in-sample.
+
+**Source:** Yahoo Finance and Ken French's data library, December 2026. Code: `src/optimizer.py`; notebook 02.
