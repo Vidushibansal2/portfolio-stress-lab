@@ -69,6 +69,6 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Result:** At the same volatility, MVO has a CAGR 0.3 percentage points higher than 60/40. It holds 5 of the 19 assets, with SPY, IWM and GLD at the 25% maximum and 22.4% in UUP.
 
-**Interpretation:** The advantage is small compared with the uncertainty in average returns, about 2.2 percentage points a year for each portfolio. It is also overstated, because the test is in-sample.
+**Interpretation:** The difference is not statistically significant. MVO's average return is 0.36 percentage points a year higher, with a standard error of 1.09 points (t-statistic 0.33). The test is also in-sample, which favors MVO.
 
 **Source:** Yahoo Finance and Ken French's data library, December 2026. Code: `src/optimizer.py`; notebook 02.
