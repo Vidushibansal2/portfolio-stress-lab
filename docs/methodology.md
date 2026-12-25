@@ -55,7 +55,7 @@ If data is loaded before a month has ended, the final row carries that month's e
 
 ### 1.6 Limitations
 
-- **Short histories.** Most ETFs begin in the 2000s, and several after 2008, so their own data does not cover earlier crises. Longer history for rates, inflation and equity factors comes from FRED and the Fama-French data library (Treasury returns: section 1.7; inflation and equity factors: to follow).
+- **Short histories.** Most ETFs begin in the 2000s, and several after 2008, so their own data does not cover earlier crises. Longer history for rates, inflation and equity factors comes from FRED and the Fama-French data library (sections 1.7 to 1.10).
 - **Survivorship.** Funds that closed are absent from the data. The effect is small for broad index ETFs but is not zero.
 - **ETFs are not their indices.** Fees and tracking error make each fund's return differ slightly from the market it represents.
 - **Bitcoin** has no meaningful history before 2014 in this source and is not backfilled.
@@ -170,3 +170,27 @@ $$\sum_i w_i = 1, \qquad 0 \le w_i \le 0.25, \qquad \sqrt{w^\top \Sigma\, w} \le
 **Solution.** The problem is convex, so the solver cannot stop at a solution that is only locally best. It is solved with CVXPY.
 
 **Limitations.** The optimizer treats its inputs as exact, although expected returns in particular are uncertain. The CAGR formula is an approximation and becomes less accurate at very high volatility.
+
+### 2.2 Ledoit-Wolf shrinkage
+
+**Inputs.** The same monthly returns as in section 2.1.
+
+**Method.** Returns are scaled to unit variance, so that only correlations are shrunk. The estimate combines the sample correlation matrix $C$ with the identity matrix $I$, which represents zero correlation between assets:
+
+$$\hat{C} = \delta I + (1 - \delta)\, C$$
+
+The shrinkage intensity $\delta$ is the estimation error of $C$ divided by its squared distance from $I$ (Ledoit and Wolf, 2004b). It rises when the sample is short and falls when the data differs clearly from the target. The original volatilities are then restored.
+
+**Limitations.** The estimator assumes that returns are independent over time and come from one stable distribution.
+
+## 6. Stress scenarios
+
+### 6.1 Historical crisis losses
+
+The loss in a crisis is the total return of the portfolio after inflation, from the first to the last month of the crisis. The portfolio is rebalanced to its original weights every month, consistent with the performance results in section 2:
+
+$$R_c = \prod_{t \in c} \left( 1 + \sum_i w_i \, r^{real}_{i,t} \right) - 1$$
+
+Real returns are used because inflation can account for much of the loss in purchasing power, as in 1973-74.
+
+**Limitation.** The measure depends on the chosen dates and uses month-end returns, so it can miss larger falls within the period. Investors who rebalance less often would have had different losses.

@@ -72,3 +72,41 @@ What we found, with the data and dates behind each number. Formulas are in metho
 **Interpretation:** The difference is not statistically significant. MVO's average return is 0.36 percentage points a year higher, with a standard error of 1.09 points (t-statistic 0.33). The test is also in-sample, which favors MVO.
 
 **Source:** Yahoo Finance and Ken French's data library, December 2026. Code: `src/optimizer.py`; notebook 02.
+
+## R5. Mean-variance optimization does not consistently limit crisis losses
+
+**Purpose:** To measure how each portfolio performed in the crises covered by the ETF data.
+
+**Test:** Total return after inflation from the first to the last month of each crisis, with monthly rebalancing.
+
+| | Equal weight | 60/40 | MVO |
+|---|---|---|---|
+| January 2008 to February 2009 | -27.0% | -29.2% | -24.0% |
+| January to March 2020 | -11.6% | -8.5% | -12.6% |
+| January to September 2022 | -21.6% | -25.3% | -17.6% |
+
+**Result:** MVO lost less than 60/40 in 2008 and 2022, and more in 2020.
+
+**Interpretation:** 60/40 lost almost as much in 2022 as in 2008, because Treasuries fell together with stocks. MVO holds no Treasuries, so it avoided that loss in 2022 but had no protection from them in 2020. Its weights were estimated on data that includes all three crises, which favors MVO.
+
+**Source:** Yahoo Finance and the Consumer Price Index (FRED), December 2026. Code: `src/stress.py`; notebook 02.
+
+## R6. Shrinking correlations has little effect on the portfolio
+
+**Purpose:** To test whether estimation error in correlations explains the concentration of the MVO portfolio.
+
+**Test:** MVO is repeated with Ledoit-Wolf correlations, with the same expected returns, volatilities and constraints. The comparison is also made without the 25% maximum weight, which could hide a change.
+
+| Weight (%) | MVO | Ledoit-Wolf | MVO, no maximum | Ledoit-Wolf, no maximum |
+|---|---|---|---|---|
+| SPY | 25.0 | 25.0 | 56.8 | 56.5 |
+| GLD | 25.0 | 25.0 | 25.9 | 26.1 |
+| IWM | 25.0 | 25.0 | 0.0 | 0.0 |
+| UUP | 22.4 | 22.0 | 17.3 | 17.4 |
+| VNQ | 2.6 | 3.0 | 0.0 | 0.0 |
+
+**Result:** The estimated shrinkage is 5.6%, and no weight changes by more than 0.4 percentage points.
+
+**Interpretation:** Estimation error in correlations is not the main cause of the concentration. The sample is long relative to the number of assets, so the correlations are estimated fairly well. This is consistent with Chopra and Ziemba (1993), who find that errors in expected returns matter far more than errors in covariances. Expected returns are addressed next with the Black-Litterman model.
+
+**Source:** Yahoo Finance, December 2026. Code: `src/optimizer.py`; notebook 02.
