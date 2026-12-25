@@ -49,7 +49,7 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Why:** Treasury bill yields ranged from about 15% in 1981 to near zero in the 2010s. A constant rate would overstate excess returns when rates were high and understate them when rates were low.
 
-**Note:** The Federal Reserve's 3-month series begins in September 1981 and does not cover the 1970s. A longer series from Ken French's data library is planned as the main source, with this one kept as a cross-check.
+**Note:** The Federal Reserve's 3-month series begins in September 1981 and does not cover the 1970s. A longer series from Ken French's data library is the main source, and this one is a cross-check.
 
 ### D12. Roll-down is estimated from a fitted yield curve
 **Decision:** The bond is repriced at a yield for 9 years and 11 months, estimated from a curve through the 5-, 7- and 10-year yields.
@@ -85,6 +85,15 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 **Why:** The optimizer needs a return for every asset in every month. Including all 22 assets would start the sample in June 2019 and remove the 2008 financial crisis.
 
 **Limitation:** The sample covers one period, in which US stocks and gold performed strongly.
+
+### D16. Correlations are shrunk toward zero
+**Decision:** Correlations are estimated with Ledoit-Wolf shrinkage. The target is zero correlation, and volatilities are not changed.
+
+**Why:** Correlations estimated from a limited sample contain error, and the optimizer gives the most weight to the most extreme estimates. Shrinkage makes them less extreme, by an amount estimated from the data.
+
+**Alternative considered:** Ledoit and Wolf (2004a) shrink toward the average correlation. They note that this is not appropriate across asset classes such as stocks and bonds, which this portfolio combines.
+
+**Limitation:** Shrinkage reduces estimation error. It does not capture correlations that change over time, or errors in expected returns.
 
 ## Limitations
 

@@ -9,6 +9,7 @@ Black-Litterman) can be used without changing the optimizer.
 import cvxpy as cp
 import numpy as np
 import pandas as pd
+from sklearn.covariance import LedoitWolf
 
 
 def sample_estimates(returns):
@@ -24,6 +25,25 @@ def sample_estimates(returns):
     mu = returns.mean() * 12
     sigma = returns.cov() * 12
     return mu, sigma
+
+
+def shrunk_estimates(returns):
+    """
+    Same as sample_estimates, with correlations shrunk toward zero.
+
+    The amount of shrinkage is estimated from the data (Ledoit and Wolf, 2004).
+    Volatilities are not changed. Returns mu, sigma and the shrinkage (0 to 1).
+    """
+    mu, sigma = sample_estimates(returns)
+
+    # With every asset scaled to a volatility of 1, only correlations are left.
+    scaled = (returns - returns.mean()) / returns.std(ddof=0)
+    model = LedoitWolf(assume_centered=True).fit(scaled.values)
+
+    # Put each asset's own volatility back.
+    volatility = np.sqrt(np.diag(sigma))
+    shrunk = model.covariance_ * np.outer(volatility, volatility)
+    return mu, pd.DataFrame(shrunk, index=mu.index, columns=mu.index), model.shrinkage_
 
 
 def max_cagr_portfolio(mu, sigma, max_vol, max_weight=0.25):
