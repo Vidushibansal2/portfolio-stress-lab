@@ -64,6 +64,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 | | Equal weight | 60/40 | MVO |
 |---|---|---|---|
 | CAGR | 4.8% | 7.7% | 8.0% |
+| CAGR after inflation | 2.2% | 5.0% | 5.4% |
 | Volatility | 8.7% | 9.6% | 9.6% |
 | Sharpe ratio | 0.43 | 0.71 | 0.74 |
 
@@ -71,7 +72,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Interpretation:** The difference is not statistically significant. MVO's average return is 0.36 percentage points a year higher, with a standard error of 1.09 points (t-statistic 0.33). The test is also in-sample, which favors MVO.
 
-**Source:** Yahoo Finance and Ken French's data library, December 2026. Code: `src/optimizer.py`; notebook 02.
+**Source:** Yahoo Finance, Ken French's data library and the Consumer Price Index (FRED), December 2026. Code: `src/optimizer.py`; notebook 02.
 
 ## R5. Mean-variance optimization does not consistently limit crisis losses
 
