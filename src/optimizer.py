@@ -46,13 +46,14 @@ def shrunk_estimates(returns):
     return mu, pd.DataFrame(shrunk, index=mu.index, columns=mu.index), model.shrinkage_
 
 
-def max_cagr_portfolio(mu, sigma, max_vol, max_weight=0.25):
+def max_cagr_portfolio(mu, sigma, max_vol, max_weight=0.25, crisis_limits=None):
     """
     Weights with the highest CAGR, with volatility no higher than max_vol.
 
     mu, sigma:  annual expected returns and covariance matrix
     max_vol:    annual volatility limit (0.10 = 10%)
     max_weight: largest weight allowed in one asset
+    crisis_limits: optional loss limits, from stress.crisis_limits
 
     Raises ValueError if no portfolio meets the limits.
     """
@@ -70,6 +71,13 @@ def max_cagr_portfolio(mu, sigma, max_vol, max_weight=0.25):
         w <= max_weight,            # no single asset dominates
         variance <= max_vol**2,     # risk limit
     ]
+
+    # Each crisis: the money left at the end must not fall below the limit.
+    # Logs turn the monthly multiplication into a sum the solver can handle.
+    for returns, lowest_value in (crisis_limits or {}).values():
+        monthly_growth = 1 + returns[mu.index].values @ w
+        constraints.append(cp.sum(cp.log(monthly_growth)) >= np.log(lowest_value))
+
     problem = cp.Problem(cp.Maximize(cagr), constraints)
     problem.solve(solver=cp.CLARABEL)
 

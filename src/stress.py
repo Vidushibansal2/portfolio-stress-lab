@@ -46,3 +46,26 @@ def crisis_returns(returns, weights, crises=CRISES, rebalance=True):
             results[name] = held @ ((1 + window).prod() - 1)
 
     return pd.Series(results, name="crisis return")
+
+
+def crisis_limits(returns, benchmark, crises, share=2 / 3):
+    """
+    Loss limits for the optimizer: at most a share of the benchmark's loss.
+
+    returns: monthly returns, one column per asset
+    benchmark: weights of the comparison portfolio, such as 60/40
+    Returns, for each crisis, the monthly returns and the lowest value
+    that $1 may fall to.
+    """
+    losses = crisis_returns(returns, benchmark, crises)
+    limits = {}
+
+    for name, (start, end) in crises.items():
+        window = returns.loc[start:end]
+
+        # A blank would be treated as a month without a loss, so stop instead.
+        if window.isna().any().any():
+            raise ValueError(f"Returns are incomplete for: {name}")
+        limits[name] = (window, 1 + share * losses[name])
+
+    return limits
