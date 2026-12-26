@@ -117,3 +117,15 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 - The test covers US stocks only. We combine several asset classes and use a different target.
 - Return forecasts were simulated by adding noise to realized returns.
 - The benefit grows with the number of assets relative to months. We have 19 assets and 227 months, so a smaller effect is expected.
+
+## Levine, Ooi, Richardson and Sasseville (2018)
+
+**Citation:** Levine, A., Ooi, Y. H., Richardson, M., and Sasseville, C. (2018). Commodities for the Long Run. *Financial Analysts Journal*, 74(2), 55-68.
+
+**Summary:** Most studies of commodity futures cover only recent decades. This paper builds a dataset that begins in 1877, which allows the authors to examine how commodities performed across many periods of inflation and recession.
+
+**Key result:** Commodity futures earned a positive return on average and had a low correlation with stocks and bonds. They performed well when inflation was rising, but poorly in severe recessions.
+
+**How we use it:** The authors' equal-weight portfolio provides commodity returns for the crises that happened before DBC existed (decision D18).
+
+**Limits and how we differ:** The paper asks whether commodities improve a portfolio over the long run, while this project uses the data to measure losses in specific crises. The portfolio also gives every commodity the same weight, whereas DBC is concentrated in energy, so the two can behave differently when oil prices move sharply.

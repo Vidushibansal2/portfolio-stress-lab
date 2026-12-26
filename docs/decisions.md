@@ -102,6 +102,13 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Taxes can change the ranking, because interest and long-term gains are often taxed at different rates. The main results do not show this.
 
+### D18. Gold and commodities use long-history sources for early crises
+**Decision:** For crises that happened before GLD and DBC existed, losses are calculated from the World Bank gold prices and the commodity futures portfolio of Levine et al. (2018). Volatilities and correlations are still estimated from ETF returns.
+
+**Why:** In 1973-74, stocks, Treasuries and Treasury bills all lost purchasing power, so no combination of the three could have protected an investor. Gold and commodities are the traditional protection against inflation, but their ETFs have no data for that period. Without a longer history, the portfolio could not be built or tested against an inflation crisis of that size. The longer gold series is not used for volatility because it is based on monthly average prices. These make gold look less risky than it was, which would lead the optimizer to hold too much of it.
+
+**Limitation:** The official price of gold was fixed until 1971, and most US investors were not allowed to own gold bullion until the end of 1974. The results for 1973-74 therefore show how gold behaved during an inflation crisis, and not a return that a US investor could have earned at the time.
+
 ## Limitations
 
 ### L1. Short histories

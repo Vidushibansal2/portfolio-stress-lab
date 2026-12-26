@@ -111,3 +111,21 @@ What we found, with the data and dates behind each number. Formulas are in metho
 **Interpretation:** Estimation error in correlations is not the main cause of the concentration. The sample is long relative to the number of assets, so the correlations are estimated fairly well. This is consistent with Chopra and Ziemba (1993), who find that errors in expected returns matter far more than errors in covariances. Expected returns are addressed next with the Black-Litterman model.
 
 **Source:** Yahoo Finance, December 2026. Code: `src/optimizer.py`; notebook 02.
+
+## R7. Long-history gold and commodity returns are consistent with ETFs
+
+**Question:** Can the World Bank gold prices and the AQR commodity portfolio represent these assets in crises that happened before their ETFs existed?
+
+**Test:** Gold is compared with GLD from January 2005 to November 2026 (263 months), using monthly average prices for both. Commodities are compared with DBC from March 2006 to May 2025 (231 months).
+
+| | World Bank gold | GLD | AQR commodities | DBC |
+|---|---|---|---|---|
+| Average annual return | 10.81% | 10.41% | 3.58% | 2.22% |
+| Annual volatility | - | - | 15.33% | 18.49% |
+| Correlation with ETF | 0.998 | - | 0.92 | - |
+
+**Result:** Both series closely follow their ETFs. Gold returns 0.40 percentage points a year more than GLD, and commodities return 1.36 points more than DBC.
+
+**Interpretation:** The gold difference matches GLD's annual fee of 0.40%. DBC's fee of about 0.85% explains part of the commodity difference. The rest may come from the different weights, because DBC is concentrated in energy, and from trading costs, which the AQR series excludes. The difference is small relative to the gains and losses in a crisis, but it means that the commodity series slightly overstates what an investor would have earned.
+
+**Source:** World Bank, Levine et al. (2018) and Yahoo Finance, December 2026. Code: `src/real_assets.py`; notebook 01, Checks 12 and 13.

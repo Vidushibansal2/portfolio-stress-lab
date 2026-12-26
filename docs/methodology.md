@@ -145,6 +145,22 @@ Volatility and correlation can differ between calm and stressed markets. To meas
 
 **Limitations.** The VIX measures the level of stress, not its cause. Growth and inflation crises are grouped together, although the stock-bond correlation can differ between them. The series does not cover the 1970s.
 
+### 1.12 Long-history gold and commodity returns
+
+The ETFs used for gold (GLD) and commodities (DBC) were launched in 2004 and 2006, so they cannot show how these assets behaved in earlier crises such as 1973-74. For those periods, returns are calculated from two sources with a longer history. Gold prices come from the World Bank, which has published them monthly since 1960. Commodity returns come from Levine et al. (2018), who constructed a portfolio of commodity futures that goes back to 1877 and holds an equal amount in each commodity.
+
+**Gold.** Gold pays no interest or dividends, so its return is simply the change in price from one month to the next:
+
+$$r^{gold}_t = \frac{P_t}{P_{t-1}} - 1$$
+
+**Commodities.** An investor in futures puts down only a small deposit and can keep the rest of the money in Treasury bills. The total return therefore has two parts: the gain or loss on the futures, and the interest earned on the bills. The source reports only the first part, so the Treasury bill return is added to obtain the total:
+
+$$r^{com}_t = r^{futures}_t + r^{f}_t$$
+
+Because the Treasury bill series begins in July 1926, the commodity series used here starts in the same month. It ends in May 2025, when the source data ends.
+
+**Limitations.** The World Bank reports the average gold price over each month instead of the price on the last day. Averaging smooths out part of the price movement, which makes gold appear less volatile than it was. For this reason, the series is used only to calculate crisis losses, and gold's volatility and correlations are estimated from GLD. Neither series includes the fees or trading costs that an investor would have paid.
+
 ## 2. Portfolio construction
 
 ### 2.1 Mean-variance optimization
