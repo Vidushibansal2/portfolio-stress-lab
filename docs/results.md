@@ -1,8 +1,10 @@
 # Results
 
-What we found, with the data and dates behind each number. Formulas are in methodology.md, and the reasons for each choice are in decisions.md.
+What we found, with the data and dates behind each number. Formulas are in methodology.md, and the reasons for each choice are in decisions.md. Results are grouped by topic and keep their original numbers.
 
-## R1. Constructed Treasury returns closely track a Treasury ETF
+## Data
+
+### R1. Constructed Treasury returns closely track a Treasury ETF
 
 **Question:** Can returns constructed from yields be used for periods before bond ETFs existed?
 
@@ -20,7 +22,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Source:** Federal Reserve H.15 and Yahoo Finance, December 2026. Code: `src/bonds.py`; notebook 01, Check 6.
 
-## R2. The constructed risk-free rate closely tracks a Treasury bill ETF
+### R2. The constructed risk-free rate closely tracks a Treasury bill ETF
 
 **Question:** Does the 3-month Treasury bill yield provide a reliable monthly risk-free rate?
 
@@ -37,7 +39,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Source:** Federal Reserve H.15 and Yahoo Finance, December 2026. Code: `src/cash.py`; notebook 01, Check 7.
 
-## R3. Ken French's market and risk-free series are consistent with independent sources
+### R3. Ken French's market and risk-free series are consistent with independent sources
 
 **Question:** Can Ken French's series represent US stocks and the risk-free rate in periods before ETFs existed?
 
@@ -55,7 +57,34 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Source:** Ken French's data library (October 2026 release), Federal Reserve H.15 and Yahoo Finance. Code: `src/french.py`; notebook 01, Checks 8 and 9.
 
-## R4. Mean-variance optimization adds little over 60/40 at the same risk
+### R7. Long-history returns closely follow their ETFs
+
+**Purpose:** To establish whether the long-history series can represent each asset in crises that happened before its ETF existed.
+
+**Test:** Each series is compared with its ETF over the months when both exist. Where a source reports monthly averages, the ETF's daily prices are averaged in the same way.
+
+| Asset | ETF | From | Months | Return, long history | Return, ETF | Correlation |
+|---|---|---|---|---|---|---|
+| US small companies | IWM | Jun 2000 | 317 | 12.17% | 10.03% | 0.97 |
+| US property | VNQ | Oct 2004 | 266 | 9.82% | 9.53% | 0.998 |
+| Short Treasuries | SHY | Aug 2002 | 292 | 2.16% | 1.96% | 0.98 |
+| Long Treasuries | TLT | Aug 2002 | 292 | 4.84% | 4.30% | 0.99 |
+| Corporate bonds | LQD | Sep 2002 | 291 | 6.28% | 4.45% | 0.90 |
+| Gold | GLD | Jan 2005 | 263 | 10.81% | 10.41% | 0.998 |
+| Commodities | DBC | Mar 2006 | 231 | 3.58% | 2.22% | 0.92 |
+| US dollar | UUP | Apr 2007 | 153 | 2.01% | 1.05% | 0.97 |
+
+*Returns are annual averages. US stocks, intermediate Treasuries and Treasury bills are covered in R1 to R3.*
+
+**Result:** All eight series closely follow their ETFs, with correlations from 0.90 to 0.998. Each earned more than its ETF, by between 0.2 and 2.1 percentage points a year.
+
+**Interpretation:** The high correlations support using the series to measure crisis losses. Part of the difference in return reflects fund fees, which the long-history series exclude. The largest differences are in small companies, where the two hold different groups of companies, and in corporate bonds, where the series has a longer maturity and lower credit quality than LQD and excludes defaults. For this reason, the series are not used to estimate expected returns (decision D18).
+
+**Source:** Ken French, Nareit, Federal Reserve, Moody's, World Bank, Levine et al. (2018) and Yahoo Finance, December 2026. Code: `src/long_history.py`; notebook 01, Checks 12 to 14.
+
+## Portfolios
+
+### R4. Mean-variance optimization adds little over 60/40 at the same risk
 
 **Question:** Does a mean-variance portfolio outperform simple benchmarks?
 
@@ -74,25 +103,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Source:** Yahoo Finance, Ken French's data library and the Consumer Price Index (FRED), December 2026. Code: `src/optimizer.py`; notebook 02.
 
-## R5. Mean-variance optimization does not consistently limit crisis losses
-
-**Purpose:** To measure how each portfolio performed in the crises covered by the ETF data.
-
-**Test:** Total return after inflation from the first to the last month of each crisis, with monthly rebalancing.
-
-| | Equal weight | 60/40 | MVO |
-|---|---|---|---|
-| January 2008 to February 2009 | -27.0% | -29.2% | -24.0% |
-| January to March 2020 | -11.6% | -8.5% | -12.6% |
-| January to September 2022 | -21.6% | -25.3% | -17.6% |
-
-**Result:** MVO lost less than 60/40 in 2008 and 2022, and more in 2020.
-
-**Interpretation:** 60/40 lost almost as much in 2022 as in 2008, because Treasuries fell together with stocks. MVO holds no Treasuries, so it avoided that loss in 2022 but had no protection from them in 2020. Its weights were estimated on data that includes all three crises, which favors MVO.
-
-**Source:** Yahoo Finance and the Consumer Price Index (FRED), December 2026. Code: `src/stress.py`; notebook 02.
-
-## R6. Shrinking correlations has little effect on the portfolio
+### R6. Shrinking correlations has little effect on the portfolio
 
 **Purpose:** To test whether estimation error in correlations explains the concentration of the MVO portfolio.
 
@@ -112,20 +123,22 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Source:** Yahoo Finance, December 2026. Code: `src/optimizer.py`; notebook 02.
 
-## R7. Long-history gold and commodity returns are consistent with ETFs
+## Crises
 
-**Question:** Can the World Bank gold prices and the AQR commodity portfolio represent these assets in crises that happened before their ETFs existed?
+### R5. Mean-variance optimization does not consistently limit crisis losses
 
-**Test:** Gold is compared with GLD from January 2005 to November 2026 (263 months), using monthly average prices for both. Commodities are compared with DBC from March 2006 to May 2025 (231 months).
+**Purpose:** To measure how each portfolio performed in the crises covered by the ETF data.
 
-| | World Bank gold | GLD | AQR commodities | DBC |
-|---|---|---|---|---|
-| Average annual return | 10.81% | 10.41% | 3.58% | 2.22% |
-| Annual volatility | - | - | 15.33% | 18.49% |
-| Correlation with ETF | 0.998 | - | 0.92 | - |
+**Test:** Total return after inflation from the first to the last month of each crisis, with monthly rebalancing.
 
-**Result:** Both series closely follow their ETFs. Gold returns 0.40 percentage points a year more than GLD, and commodities return 1.36 points more than DBC.
+| | Equal weight | 60/40 | MVO |
+|---|---|---|---|
+| January 2008 to February 2009 | -27.0% | -29.2% | -24.0% |
+| January to March 2020 | -11.6% | -8.5% | -12.6% |
+| January to September 2022 | -21.6% | -25.3% | -17.6% |
 
-**Interpretation:** The gold difference matches GLD's annual fee of 0.40%. DBC's fee of about 0.85% explains part of the commodity difference. The rest may come from the different weights, because DBC is concentrated in energy, and from trading costs, which the AQR series excludes. The difference is small relative to the gains and losses in a crisis, but it means that the commodity series slightly overstates what an investor would have earned.
+**Result:** MVO lost less than 60/40 in 2008 and 2022, and more in 2020.
 
-**Source:** World Bank, Levine et al. (2018) and Yahoo Finance, December 2026. Code: `src/real_assets.py`; notebook 01, Checks 12 and 13.
+**Interpretation:** 60/40 lost almost as much in 2022 as in 2008, because Treasuries fell together with stocks. MVO holds no Treasuries, so it avoided that loss in 2022 but had no protection from them in 2020. Its weights were estimated on data that includes all three crises, which favors MVO.
+
+**Source:** Yahoo Finance and the Consumer Price Index (FRED), December 2026. Code: `src/stress.py`; notebook 02.

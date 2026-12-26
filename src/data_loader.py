@@ -4,7 +4,7 @@ Data loader for the investable (ETF) layer.
 Downloads adjusted daily prices from Yahoo Finance and converts them
 to month-end simple returns. This is the base data for the optimizer,
 backtests and stress tests. The long-history layer (FRED and Ken
-French) is loaded separately; see docs/methodology.md, section 2.
+French) is loaded separately; see docs/methodology.md, section 1.3.
 """
 
 import pandas as pd
