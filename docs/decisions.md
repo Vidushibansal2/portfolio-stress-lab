@@ -1,11 +1,11 @@
 # Decisions log
 
-Why the project is built the way it is. Each decision says what we chose and why. Limitations are listed separately.
+Why the project is built the way it is. Each decision says what we chose and why. Decisions are grouped by topic and keep their original numbers. Limitations of the data are described in [methodology.md](methodology.md), section 1.6.
 
-## Decisions
+## Data
 
 ### D1. Two data layers
-Investable ETFs (Yahoo Finance) for recent history and implementable portfolios; long-history series (Federal Reserve, Ken French) for older crises the ETFs don't cover.
+Investable ETFs (Yahoo Finance) for recent history and implementable portfolios; long-history series for older crises the ETFs do not cover (D18).
 
 ### D2. Adjusted prices
 Prices are adjusted for dividends and splits (auto_adjust=True), so returns include income. Without this, bond and dividend-paying ETFs would look like steady losers.
@@ -39,11 +39,6 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Evidence:** The largest differences occur in the most volatile months. In February 1980 the duration estimate was -8.52%, against -7.89% with full repricing. In April 1980 it was +11.56%, against +12.35%. In calm months the two methods are nearly identical.
 
-### D10. Literature is documented before the code that depends on it
-**Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
-
-**Why:** So every modeling assumption can be traced to a source, and readers can see where our setup differs from the original papers.
-
 ### D11. The risk-free rate is time-varying and based on Treasury bills
 **Decision:** Excess returns are calculated with the Treasury bill return for the same month, not with a single average rate.
 
@@ -60,12 +55,17 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** The size of roll-down is an estimate. The 7-year yield begins in July 1969, so earlier months are not covered.
 
-### D13. Crisis months are defined by a VIX percentile
-**Decision:** The daily VIX is averaged by month. Months above the 90th percentile of the sample, which begins in January 1990, are classified as crisis months and all others as calm. The analysis is repeated at the 95th and 80th percentiles.
+### D18. Early crises use long-history sources
 
-**Why:** A percentile fixes the number of crisis months in advance and can be applied to any stress measure, including the returns-based measure needed for the 1970s. A fixed level such as 30 is a market convention specific to the VIX, and the number of months above it is not known in advance. The 90th percentile gives about 44 crisis months, enough to estimate correlations while keeping the group unusual. The 80th percentile tests whether relevant months were left out, and the 95th whether milder months dilute the result. The rule was set before the VIX data was examined.
+**Decision:** For crises that happened before the ETFs existed, losses are calculated from long-history series for 11 assets (methodology 1.1). Expected returns, volatilities and correlations are estimated only from the ETFs.
 
-**Limitation:** Months close to the threshold are classified differently despite similar conditions. The threshold uses the full sample, so it is suitable for historical analysis but would introduce look-ahead bias in a backtest. The VIX does not cover the 1970s.
+**Why:** In 1973-74, stocks, Treasuries and Treasury bills all lost purchasing power, so no combination of the three could have protected an investor. Testing whether other assets could have done so requires returns that the ETFs do not have. The long-history series are not used as inputs for expected return or risk, because they earned more than the ETFs in the years when both exist, and those based on monthly averages understate volatility. The optimizer would hold too much of these assets.
+
+**Alternative considered:** Including assets without a history by assuming a crisis loss of zero. The optimizer would treat them as free of risk in the 1970s and prefer them for that reason alone.
+
+**Limitation:** Assets without a long history, including emerging markets, inflation-linked Treasuries and high-yield bonds, cannot be part of a portfolio that is tested against the 1970s. The official price of gold was fixed until 1971, and most US investors were not allowed to own gold bullion until the end of 1974, so the results show how gold behaved and not a return that a US investor could have earned.
+
+## Portfolios
 
 ### D14. The optimizer maximizes CAGR at the volatility of 60/40
 **Decision:** Portfolios maximize CAGR, with volatility no higher than that of 60/40.
@@ -102,30 +102,18 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Taxes can change the ranking, because interest and long-term gains are often taxed at different rates. The main results do not show this.
 
-### D18. Gold and commodities use long-history sources for early crises
-**Decision:** For crises that happened before GLD and DBC existed, losses are calculated from the World Bank gold prices and the commodity futures portfolio of Levine et al. (2018). Volatilities and correlations are still estimated from ETF returns.
+## Crises
 
-**Why:** In 1973-74, stocks, Treasuries and Treasury bills all lost purchasing power, so no combination of the three could have protected an investor. Gold and commodities are the traditional protection against inflation, but their ETFs have no data for that period. Without a longer history, the portfolio could not be built or tested against an inflation crisis of that size. The longer gold series is not used for volatility because it is based on monthly average prices. These make gold look less risky than it was, which would lead the optimizer to hold too much of it.
+### D13. Crisis months are defined by a VIX percentile
+**Decision:** The daily VIX is averaged by month. Months above the 90th percentile of the sample, which begins in January 1990, are classified as crisis months and all others as calm. The analysis is repeated at the 95th and 80th percentiles.
 
-**Limitation:** The official price of gold was fixed until 1971, and most US investors were not allowed to own gold bullion until the end of 1974. The results for 1973-74 therefore show how gold behaved during an inflation crisis, and not a return that a US investor could have earned at the time.
+**Why:** A percentile fixes the number of crisis months in advance and can be applied to any stress measure, including the returns-based measure needed for the 1970s. A fixed level such as 30 is a market convention specific to the VIX, and the number of months above it is not known in advance. The 90th percentile gives about 44 crisis months, enough to estimate correlations while keeping the group unusual. The 80th percentile tests whether relevant months were left out, and the 95th whether milder months dilute the result. The rule was set before the VIX data was examined.
 
-## Limitations
+**Limitation:** Months close to the threshold are classified differently despite similar conditions. The threshold uses the full sample, so it is suitable for historical analysis but would introduce look-ahead bias in a backtest. The VIX does not cover the 1970s.
 
-### L1. Short histories
-Many ETFs start around 2007, so they miss earlier crises.
+## Research process
 
-### L2. Survivorship
-The universe uses ETFs that exist today; funds that closed are not included.
+### D10. Literature is documented before the code that depends on it
+**Decision:** Each paper gets an entry in docs/literature.md (summary, key result, how we use it, limits) before we build on it.
 
-### L3. ETFs are not indices
-ETF returns include fees and tracking error.
-
-### L4. Yahoo Finance data
-Free data is fine for research but not a professional-grade source.
-
-### L5. Yield-based bond returns are an approximation
-- Assumes a bond bought at par each month and rolled into a new 10-year bond every month; real funds hold a mix of bonds, most not at par.
-- Constant-maturity yields are interpolated from a yield curve, not the yield of one traded bond.
-- Ignores transaction costs and fund fees.
-- Some long Treasuries issued before 1985 were callable; we treat all as non-callable.
-- The price formula allows a fractional number of coupon periods, a small simplification for mid-period pricing.
+**Why:** So every modeling assumption can be traced to a source, and readers can see where our setup differs from the original papers.

@@ -14,160 +14,118 @@ This document describes the data, models and assumptions behind portfolio-stress
 ---
 
 ## 1. Data
-### 1.1 Sources
 
-The investable universe is 22 exchange-traded funds, chosen so that each major risk driver an institutional portfolio holds is represented at least once: equity, interest rates, inflation, credit, real assets, private-market proxies, currency, trend-following and crypto. The full list is in `src/universe.py`.
+### 1.1 Overview
 
-Prices are daily closing prices from Yahoo Finance, accessed with the `yfinance` library. Single stocks are excluded from the universe; single-stock shocks are handled separately in the scenario module (section 6).
-### 1.2 From prices to returns
+The project uses two layers of data. Exchange-traded funds (ETFs) are used to build portfolios, because they are what an investor can buy. Most of them began in the 2000s, so they cannot show how their assets behaved in earlier crises. For those periods, returns come from longer series that represent the same assets.
 
-Prices are adjusted for splits and for distributions (dividends and interest), so that returns reflect total return to an investor. Unadjusted prices would record each distribution as a price fall; for bond funds, which earn most of their return as income, this can turn a positive year into an apparent loss.
+| Asset | ETF | Long-history source | From | Method | Correlation with ETF |
+|---|---|---|---|---|---|
+| US large companies | SPY | Ken French, US market | 1926 | Risk-free rate added to the excess return | 0.99 |
+| US small companies | IWM | Ken French, smallest 30% | 1926 | Used as reported | 0.97 |
+| US property | VNQ | Nareit, equity REITs | 1972 | Used as reported | 0.998 |
+| Treasury bills | BIL | Ken French, 1-month bill | 1926 | Used as reported | Note 1 |
+| Short Treasuries | SHY | Federal Reserve yields | 1962 | 2-year bond priced from yields | 0.98 |
+| Intermediate Treasuries | IEF | Federal Reserve yields | 1969 | 10-year bond priced from yields | 0.99 |
+| Long Treasuries | TLT | Federal Reserve yields | 1962 | 20-year bond priced from yields | 0.99 |
+| Corporate bonds | LQD | Moody's Baa yield | 1919 | 20-year bond priced from yields | 0.90 |
+| Gold | GLD | World Bank price | 1960 | Change in the monthly average price | 0.998 |
+| Commodities | DBC | Levine et al. (2018) | 1926 | Risk-free rate added to the futures return | 0.92 |
+| US dollar | UUP | Federal Reserve dollar index | 1973 | Change in the index plus the risk-free rate | 0.97 |
 
-For each asset, the monthly simple return is computed from adjusted month-end prices:
-$$
-r_t = \frac{P_t}{P_{t-1}} - 1
-$$
-where $P_t$ is the adjusted closing price on the last trading day of month $t$.
+*Note 1: compared with a Treasury bill series built from Federal Reserve yields (0.99), which was in turn compared with BIL (0.96).*
 
+The remaining ETFs in the universe have no suitable history for the 1970s. Some of their assets did not exist, such as inflation-linked Treasuries, which were first issued in 1997. For developed markets outside the US, an index exists from 1969, but no reliable free source in US dollars was found. These assets are left out of any analysis that covers the 1970s. They are not given a return of zero, because an optimizer would treat them as free of risk.
 
-### 1.3 Frequency and calendar
+The comparisons with the ETFs are reported in [results.md](results.md) (R1, R2, R3 and R7). The full universe of 22 ETFs is listed in `src/universe.py`.
 
-All returns are monthly and measured month-end to month-end. Daily prices are downloaded and the last trading day's close in each calendar month is kept, rather than using the data provider's pre-built monthly bars. This gives every row a true month-end date, which matches the convention used by FRED and the Fama-French data library, so all sources share one calendar and can be joined row by row.
+### 1.2 ETF returns
 
-Monthly averages of prices are deliberately avoided. Averaging smooths the series, which understates volatility and introduces spurious autocorrelation between consecutive returns (Working, 1960).
+**Prices.** Daily closing prices come from Yahoo Finance. They are adjusted for splits and for distributions, so returns include dividends and interest. Without this adjustment, each payment would appear as a fall in price, and a bond fund could show a loss in a year when it made a gain.
 
-**Limitation.** Month-end returns cannot see moves within a month. The S&P 500 fell roughly 34% from its peak on 19 February 2020 to its low on 23 March 2020, but monthly returns for February and March show a combined fall of about 20%. Maximum drawdowns and liquidity stress measured at monthly frequency are therefore understated; daily data is used where intra-month severity matters.
+**Returns.** The monthly return is the change between the last prices of two consecutive months:
 
-### 1.4 Missing data
+$$r_t = \frac{P_t}{P_{t-1}} - 1$$
 
-Assets enter the data on different dates, from SPY in 1993 to managed-futures funds in 2019. Missing values are kept as missing rather than filled:
+Month-end prices are used because averaging prices within a month smooths the series, which understates volatility and creates false autocorrelation between months (Working, 1960). Where a long-history source reports only monthly averages, this is stated in section 1.3 and the series is not used to measure volatility.
 
-- **No forward-filling.** Filling a missing price with the previous one creates a fake 0% return followed by a catch-up move the next month. The asset then appears calm while the market falls, which understates its correlation with other assets and often its volatility. Returns are computed with forward-filling explicitly disabled.
-- **One missing price affects two returns.** Because each return needs two consecutive prices, a single missing month-end price leaves both that month's and the following month's return missing.
-- **Only fully empty rows are dropped.** A row is removed only if every asset is missing. Dropping every row with any missing value would discard all history before the newest asset's start date, removing 2008, 2020 and 2022 from the data.
-- **Gaps are checked, not assumed away.** Missing values before an asset's first observation are expected. Missing values after it are flagged by a data-quality check (`find_internal_gaps`) for investigation.
+**Missing data.** Assets enter the data on different dates. Missing prices are left missing. Filling them with the previous price would create a return of zero followed by a sudden adjustment, which makes an asset look calm while markets are falling. A month is removed only if every asset is missing, because removing every incomplete month would delete 2008, 2020 and 2022. Gaps that appear after an asset's first price are flagged for investigation (`find_internal_gaps`).
 
-How each later analysis handles assets with different histories is described in its own section; combining long and short histories follows Stambaugh (1997).
+**Incomplete months.** If the latest month has not ended, its return covers only part of the month and is not comparable with the others. It is removed (`drop_partial_month`).
 
-### 1.5 Incomplete months
+### 1.3 Long-history returns
 
-If data is loaded before a month has ended, the final row carries that month's end-of-month label but covers only part of it: loaded on 20 December, the "December" row is really the return from 30 November to 20 December. Because it is a real number rather than a missing value, it would silently mix with complete monthly returns. Before any analysis, the last row is removed if its month-end date has not yet passed (`drop_partial_month`). The function accepts an explicit reference date so results can be reproduced exactly.
+These series are used only to calculate losses in crises that happened before the ETFs existed. Expected returns, volatilities and correlations are always estimated from the ETFs (decision D18).
 
-### 1.6 Limitations
+**US large companies.** Ken French's data library reports the return of the US market above the risk-free rate. The total return is recovered by adding the risk-free rate back. The series covers almost all listed US companies, while SPY holds about 500 of the largest.
 
-- **Short histories.** Most ETFs begin in the 2000s, and several after 2008, so their own data does not cover earlier crises. Longer history for rates, inflation and equity factors comes from FRED and the Fama-French data library (sections 1.7 to 1.10).
-- **Survivorship.** Funds that closed are absent from the data. The effect is small for broad index ETFs but is not zero.
-- **ETFs are not their indices.** Fees and tracking error make each fund's return differ slightly from the market it represents.
-- **Bitcoin** has no meaningful history before 2014 in this source and is not backfilled.
-- **Private markets.** True private equity and private credit indices are licensed data. The listed proxies used here (PSP, BIZD) trade daily and behave more like equities, which is why private markets are modeled through cash flows instead (section 7).
-- **Base currency.** All returns are in US dollars; results for investors in other currencies will differ.
-- **Data source.** Yahoo Finance data is suitable for research and education. Commercial use would require licensed data.
+**US small companies.** The same library sorts US companies by market value. The smallest 30% are used, weighted by market value.
 
-### 1.7 Long-history Treasury returns
+**US property.** Nareit publishes the total return of listed property companies (REITs). The index of equity REITs is used because VNQ does not hold mortgage REITs.
 
-Bond ETFs begin in 2002 and do not cover the inflation of the 1970s or the rate shock of 1979-1981. For earlier periods, monthly returns on a 10-year Treasury bond are constructed from Federal Reserve constant-maturity yields, following Swinkels (2019) with two changes: the bond is fully repriced instead of approximated with duration, and roll-down is included.
+**Treasuries.** The Federal Reserve publishes yields and not returns, so returns are constructed from yields, following Swinkels (2019) with two changes: the bond is fully repriced instead of approximated with duration, and roll-down is included.
 
-**Approach.** At each month-end, a new 10-year bond is bought at par. One month later it is repriced at current yields and replaced with a new 10-year bond. This keeps the maturity of the series constant.
-
-**Coupon.** A bond bought at par pays a coupon equal to its yield at purchase, $y^{10}_{t-1}$.
-
-**Yield after one month.** The bond then has $m = 10 - \tfrac{1}{12}$ years to maturity. The Federal Reserve does not publish a yield for this maturity, so it is estimated by fitting a curve through the 5-, 7- and 10-year yields (Lagrange interpolation):
+At each month-end, a new bond with maturity $M$ is bought at par, so its coupon equals the yield at purchase, $y^{M}_{t-1}$. One month later the bond has $m = M - \tfrac{1}{12}$ years left. No yield is published for that maturity, so it is estimated by fitting a curve through nearby published yields (Lagrange interpolation). For the 10-year bond:
 
 $$y^{m}_t = \sum_{i \in \{5, 7, 10\}} w_i\, y^{i}_t, \qquad w_i = \prod_{j \neq i} \frac{m - j}{i - j}$$
 
-The weights are approximately -0.024, 0.068 and 0.956.
+With semiannual coupons and $n = 2m$ remaining periods, the price per 1 of face value is:
 
-**Price.** With semiannual coupons and $n = 2m$ remaining periods, the price per 1 of face value is:
+$$P_t = \frac{y^{M}_{t-1}}{2} \cdot \frac{1 - (1 + y^{m}_t/2)^{-n}}{y^{m}_t/2} + (1 + y^{m}_t/2)^{-n}$$
 
-$$P_t = \frac{y^{10}_{t-1}}{2} \cdot \frac{1 - (1 + y^{m}_t/2)^{-n}}{y^{m}_t/2} + (1 + y^{m}_t/2)^{-n}$$
+The monthly return is one month of income plus the change in price:
 
-**Return.** The monthly return is coupon income plus the change in price:
+$$r_t = \frac{y^{M}_{t-1}}{12} + (P_t - 1)$$
 
-$$r_t = \frac{y^{10}_{t-1}}{12} + (P_t - 1)$$
+*Example.* The 10-year yield was 4.00% at purchase. One month later, the 5-, 7- and 10-year yields are 3.50%, 3.80% and 4.10%. The estimated yield is 4.0941%, the price is 0.9924 and the return is -0.43%.
 
-**Roll-down.** As a bond ages, it is priced at the yield for a shorter maturity. This raises its price when the yield curve slopes upward and lowers it when the curve is inverted.
+The 2-year yield is estimated from the 1- and 3-year yields, because it was not published before 1976. The 20-year yield was not published from 1987 to 1993, and the average of the 10- and 30-year yields is used for that period. The method assumes that the whole position is replaced with a new bond at par every month, whereas a fund holds many bonds that were bought at different times. The published yields are themselves read from a fitted curve and not from a single traded bond, and long Treasuries issued before 1985, some of which could be repaid early by the government, are treated as non-callable.
 
-**Example.** The 10-year yield was 4.00% at purchase. One month later, the 5-, 7- and 10-year yields are 3.50%, 3.80% and 4.10%. The estimated yield is 4.0941%, the price is 0.9924 and the return is -0.43%. Without roll-down, the return would be -0.47%.
+**Corporate bonds.** The same method is applied to Moody's yield on Baa-rated bonds, with a maturity of 20 years and no roll-down. The yields are monthly averages, so volatility is understated. Losses from defaults and downgrades are not included, so returns are overstated.
 
-**Validation.** The series is compared with IEF, a 7-10 year Treasury ETF, in results.md (R1).
+**Gold.** Gold pays no interest or dividends, so its return is the change in price from one month to the next. The World Bank reports the average price over each month, which makes gold appear less volatile than it was.
 
-### 1.8 Risk-free rate
+**Commodities.** An investor in futures puts down only a small deposit and can keep the rest of the money in Treasury bills. The total return is therefore the gain or loss on the futures plus the interest on the bills. The source reports only the first part, so the risk-free rate is added. The portfolio holds each commodity in equal weight, while DBC is concentrated in energy.
 
-The risk-free rate is the benchmark for measuring reward for risk: an asset's excess return is its return minus the risk-free rate over the same period. It is an input to the optimizer and to every Sharpe ratio in this project. We use the return on short-term US Treasury bills, the standard proxy in the literature.
+**US dollar.** The return is the monthly change in the Federal Reserve's index of the dollar against major currencies, plus the risk-free rate, because a dollar fund keeps its cash in Treasury bills. The difference between US and foreign interest rates is not included. The index begins on 2 January 1973, so the first month is measured from that day.
 
-**Calculation.** The Federal Reserve publishes the 3-month Treasury bill yield, $y^{3m}$, as an annual rate. The risk-free return for month $t$ is the yield at the end of the previous month, divided by 12:
+### 1.4 Risk-free rate and inflation
 
-$$r^{f}_t = \frac{y^{3m}_{t-1}}{12}$$
+**Risk-free rate.** The return on 1-month US Treasury bills from Ken French's data library is used, because it covers the 1970s. An asset's excess return is its return minus the risk-free rate for the same month. A second series was built from the Federal Reserve's 3-month yield, using the yield at the end of the previous month divided by 12, to check the first.
 
-The previous month's yield is used because an investor knows the rate at the time of purchase. This matches Fama and French (1993), who use a bill rate observed at the start of each month, and avoids look-ahead bias.
-
-**Excess return.** For an asset with return $r_t$:
-
-$$r^{e}_t = r_t - r^{f}_t$$
-
-**Example.** A yield of 4.40% at the end of November gives a risk-free return of 0.367% for December. An asset that returned 1.00% in December had an excess return of 0.633%.
-
-**Limitations.** Holding a 3-month bill for one month carries a small price risk, which this method ignores. The yield series begins in September 1981, so the first return is for October 1981.
-
-**Validation.** The series is compared with BIL, a Treasury bill ETF, in results.md (R2).
-
-### 1.9 Long-history stock returns and risk-free rate
-
-SPY begins in 1993 and the Federal Reserve's 3-month bill series in 1981. For earlier periods, US stock returns and the risk-free rate are taken from Ken French's data library, which covers July 1926 onward.
-
-**Calculation.** The library reports the market return in excess of the risk-free rate. The total market return is recovered by adding the risk-free rate back:
-
-$$r^{m}_t = (r^{m}_t - r^{f}_t) + r^{f}_t$$
-
-**Use.** The French risk-free rate is the main series because it covers the 1970s. The series in section 1.8 serves as a cross-check. Where ETF data exists, SPY is used for US large-cap stocks.
-
-**Validation.** Both series are compared with independent sources in results.md (R3).
-
-### 1.10 Inflation and real returns
-
-A nominal return measures the change in money, and a real return measures the change in purchasing power. Inflation is calculated from the Consumer Price Index (FRED series CPIAUCNS, all items, not seasonally adjusted), available monthly from January 1913.
-
-**Calculation.** With $CPI_t$ the index level in month $t$:
+**Inflation.** Inflation is measured with the Consumer Price Index (FRED series CPIAUCNS), available monthly from 1913. A real return shows the change in what the money can buy:
 
 $$\pi_t = \frac{CPI_t}{CPI_{t-1}} - 1, \qquad r^{real}_t = \frac{1 + r_t}{1 + \pi_t} - 1$$
 
-**Missing month.** The October 2025 index was not published because of the US government shutdown. It is estimated by assuming equal inflation in October and November 2025, so the change from September to November is exact.
+The October 2025 index was not published because of the US government shutdown. It is estimated by assuming equal inflation in October and November 2025.
 
-**Example.** From December 1972 to December 1974, US stocks returned -41.8% and prices rose 22.1%. The real return was 0.582 / 1.221 - 1 = -52.3%.
+*Example.* From December 1972 to December 1974, US stocks returned -41.8% and prices rose 22.1%. The real return was 0.582 / 1.221 - 1 = -52.3%.
 
-### 1.11 Calm and crisis months
+### 1.5 Calm and crisis months
 
-Volatility and correlation can differ between calm and stressed markets. To measure them separately, each month is classified using the VIX (FRED series VIXCLS), the market's expectation of S&P 500 volatility over the next 30 days, implied by option prices.
+Volatility and correlation can differ between calm and stressed markets. To measure them separately, each month is classified using the VIX (FRED series VIXCLS), the market's expectation of S&P 500 volatility over the next 30 days. The daily VIX is averaged within each month, and months above the 90th percentile of the sample are classified as crisis months (decision D13).
 
-**Classification.** The daily VIX is averaged within each month. A month is classified as a crisis month if its average is above the 90th percentile of the sample (decision D13).
+From January 1990 to December 2026, the threshold is 28.1 and 45 of 444 months are crisis months. They cluster in 2001-2002, 2008-2009, 2011 and 2020. The VIX measures the level of stress and not its cause, and it does not cover the 1970s.
 
-**Result.** From January 1990 to December 2026, the threshold is 28.1 and 45 of 444 months are classified as crisis months. They cluster in 2001-2002, 2008-2009, 2011 and 2020.
+### 1.6 Limitations
 
-**Limitations.** The VIX measures the level of stress, not its cause. Growth and inflation crises are grouped together, although the stock-bond correlation can differ between them. The series does not cover the 1970s.
-
-### 1.12 Long-history gold and commodity returns
-
-The ETFs used for gold (GLD) and commodities (DBC) were launched in 2004 and 2006, so they cannot show how these assets behaved in earlier crises such as 1973-74. For those periods, returns are calculated from two sources with a longer history. Gold prices come from the World Bank, which has published them monthly since 1960. Commodity returns come from Levine et al. (2018), who constructed a portfolio of commodity futures that goes back to 1877 and holds an equal amount in each commodity.
-
-**Gold.** Gold pays no interest or dividends, so its return is simply the change in price from one month to the next:
-
-$$r^{gold}_t = \frac{P_t}{P_{t-1}} - 1$$
-
-**Commodities.** An investor in futures puts down only a small deposit and can keep the rest of the money in Treasury bills. The total return therefore has two parts: the gain or loss on the futures, and the interest earned on the bills. The source reports only the first part, so the Treasury bill return is added to obtain the total:
-
-$$r^{com}_t = r^{futures}_t + r^{f}_t$$
-
-Because the Treasury bill series begins in July 1926, the commodity series used here starts in the same month. It ends in May 2025, when the source data ends.
-
-**Limitations.** The World Bank reports the average gold price over each month instead of the price on the last day. Averaging smooths out part of the price movement, which makes gold appear less volatile than it was. For this reason, the series is used only to calculate crisis losses, and gold's volatility and correlations are estimated from GLD. Neither series includes the fees or trading costs that an investor would have paid.
+- **Two layers of data.** Early crises are measured with indices and constructed returns, and later ones with funds. The long-history series exclude fund fees and trading costs, and they earned more than their ETFs in the years when both exist (results R7).
+- **Assets that could not be bought.** The long-history series show how an asset behaved, not what an investor could have earned. For example, most US investors were not allowed to own gold bullion until the end of 1974.
+- **Funds and indices.** ETF returns include fees and tracking error, so they differ slightly from the markets the funds represent.
+- **Survivorship.** The universe consists of ETFs that exist today. Funds that closed are not included.
+- **Monthly data.** Falls within a month are not visible. The S&P 500 fell about 34% from its peak in February 2020 to its low in March, while the two monthly returns show a combined fall of about 20%.
+- **Private markets.** The listed proxies PSP and BIZD trade daily and behave more like public equities than like private funds, which is why private markets are modeled separately (section 7).
+- **Currency and source.** All returns are in US dollars. Yahoo Finance data is suitable for research, and commercial use would require licensed data.
 
 ## 2. Portfolio construction
 
-### 2.1 Mean-variance optimization
+### 2.1 Inputs
+
+The optimizer needs the expected return of each asset, $\mu$, and the covariance matrix, $\Sigma$, which describes how the assets move together. Both are estimated from the monthly total returns of 19 ETFs from January 2008 to November 2026 and annualized by multiplying by 12. The other three ETFs, BIZD, Bitcoin and DBMF, are excluded because their short histories would remove 2008 from the sample (decision D15). The risk-free rate is used only for the Sharpe ratio.
+
+### 2.2 Mean-variance optimization
 
 The portfolio is built with the mean-variance framework of Markowitz (1952), which judges a portfolio on its expected return and its variance. Markowitz identifies the set of efficient portfolios but does not select one. This project selects the portfolio with the highest compound annual growth rate (CAGR) within a fixed risk limit.
-
-**Inputs.** The optimizer needs the expected return of each asset, $\mu$, and the covariance matrix, $\Sigma$, which describes how the assets move together. Both are estimated from the monthly total returns of 19 ETFs from January 2008 to November 2026, calculated from Yahoo Finance adjusted prices (section 1.2), and annualized by multiplying by 12. The risk-free rate comes from Ken French's data library (section 1.9) and is used only for the Sharpe ratio.
 
 **Objective.** The optimizer maximizes CAGR, approximated as expected return minus half the variance:
 
@@ -187,7 +145,7 @@ $$\sum_i w_i = 1, \qquad 0 \le w_i \le 0.25, \qquad \sqrt{w^\top \Sigma\, w} \le
 
 **Limitations.** The optimizer treats its inputs as exact, although expected returns in particular are uncertain. The CAGR formula is an approximation and becomes less accurate at very high volatility.
 
-### 2.2 Ledoit-Wolf shrinkage
+### 2.3 Ledoit-Wolf shrinkage
 
 **Inputs.** The same monthly returns as in section 2.1.
 
@@ -199,7 +157,7 @@ The shrinkage intensity $\delta$ is the estimation error of $C$ divided by its s
 
 **Limitations.** The estimator assumes that returns are independent over time and come from one stable distribution.
 
-### 2.3 Inflation, fees and taxes
+### 2.4 Inflation, fees and taxes
 
 **Inflation.** Monthly inflation is compounded over the sample and expressed as an annual rate, $\pi$. Growth after inflation is $(1 + CAGR) / (1 + \pi) - 1$.
 

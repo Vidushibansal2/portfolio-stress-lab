@@ -1,7 +1,7 @@
 """
-Long-history monthly returns for gold and commodities.
+Long-history monthly returns for gold, commodities and property.
 
-Used for crises that happened before gold and commodity ETFs existed.
+Used for crises that happened before the ETFs for these assets existed.
 """
 
 import pandas as pd
@@ -34,3 +34,21 @@ def load_commodities(path, rf):
     excess = data["Excess return of equal-weight commodities portfolio"]
     excess.index = pd.to_datetime(excess.index) + pd.offsets.MonthEnd(0)
     return (excess + rf).dropna().rename("commodities")
+
+
+def load_property(path):
+    """
+    Monthly total returns of listed US property companies (REITs), from
+    Nareit's "All Equity REITs" index (starts in 1972).
+    """
+    data = pd.read_excel(path, sheet_name="Index Data", header=None)
+
+    # Row 6 holds the index names. The total return is the first column
+    # under each name, and the monthly returns start in row 11.
+    names = data.iloc[5]
+    column = names[names == "All Equity REITs"].index[0]
+
+    returns = pd.to_numeric(data.iloc[10:, column]) / 100.0
+    returns.index = pd.to_datetime(data.iloc[10:, 0]) + pd.offsets.MonthEnd(0)
+    returns.index.name = "Date"
+    return returns.rename("property")
