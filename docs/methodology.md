@@ -183,6 +183,14 @@ The shrinkage intensity $\delta$ is the estimation error of $C$ divided by its s
 
 **Limitations.** The estimator assumes that returns are independent over time and come from one stable distribution.
 
+### 2.3 Inflation, fees and taxes
+
+**Inflation.** Monthly inflation is compounded over the sample and expressed as an annual rate, $\pi$. Growth after inflation is $(1 + CAGR) / (1 + \pi) - 1$.
+
+**Fees.** An annual fee is deducted in equal monthly parts, on top of the fund fees already in ETF returns.
+
+**Taxes.** Interest and dividends are taxed when received, and gains when a fund is sold. Payouts that have been taxed and reinvested are added to the cost, so they are not taxed again. The calculation assumes no rebalancing.
+
 ## 6. Stress scenarios
 
 ### 6.1 Historical crisis losses

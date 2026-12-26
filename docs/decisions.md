@@ -95,6 +95,13 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Shrinkage reduces estimation error. It does not capture correlations that change over time, or errors in expected returns.
 
+### D17. Results are shown before and after inflation
+**Decision:** Growth is reported before and after inflation. Advisor fees and taxes are optional inputs, set to zero by default.
+
+**Why:** Inflation affects every investor, so it belongs in the main results. Fees and taxes depend on the investor. A flat fee lowers every portfolio by about the same amount and does not change which one performs best.
+
+**Limitation:** Taxes can change the ranking, because interest and long-term gains are often taxed at different rates. The main results do not show this.
+
 ## Limitations
 
 ### L1. Short histories
