@@ -129,3 +129,18 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 **How we use it:** The authors' equal-weight portfolio provides commodity returns for the crises that happened before DBC existed (decision D18).
 
 **Limits and how we differ:** The paper asks whether commodities improve a portfolio over the long run, while this project uses the data to measure losses in specific crises. The portfolio also gives every commodity the same weight, whereas DBC is concentrated in energy, so the two can behave differently when oil prices move sharply.
+
+## Alexander, Baptista and Yan (2011)
+
+**Citation:** Alexander, G. J., Baptista, A. M., and Yan, S. (2011). Bank Regulation and Risk Management: An Assessment of the Basel Market Risk Framework. Conference paper, Deutsche Bundesbank and ZEW, Eltville, October 2011.
+
+**Summary:** Before 2008, banks were required to limit risk with Value-at-Risk (VaR) and stress tests, and still suffered large trading losses. The paper asks whether portfolios can meet both requirements and remain exposed to extreme losses, measured by the average loss in the worst 1% of months (CVaR).
+
+**Key result:** For a given expected return, the authors compare the riskiest portfolio that meets each set of limits with the safest one available. Stress tests alone allow an average of 15.5 percentage points of additional CVaR a month, VaR alone allows 3.9, and the two together 2.0. The stress tests are passed mainly by portfolios that profit when stocks fall and lose when they rise.
+
+**How we use it:** The crisis limit is added to the volatility limit and does not replace it, and short selling is not allowed (decision D20). The portfolio is also tested on crises that were not used to build it.
+
+**Limits and how we differ:**
+- The main analysis uses two events, the crash of 1987 and September 2001, both of which were sudden falls in stocks. We use three crises with different causes, lasting from 14 to 21 months.
+- The authors search for the riskiest portfolio that meets the limits. We select the one with the highest growth, so their figures describe an extreme case.
+- Most of their results allow short selling. They report that the problem is smaller without it, but do not give figures.

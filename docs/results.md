@@ -142,3 +142,31 @@ What we found, with the data and dates behind each number. Formulas are in metho
 **Interpretation:** 60/40 lost almost as much in 2022 as in 2008, because Treasuries fell together with stocks. MVO holds no Treasuries, so it avoided that loss in 2022 but had no protection from them in 2020. Its weights were estimated on data that includes all three crises, which favors MVO.
 
 **Source:** Yahoo Finance and the Consumer Price Index (FRED), December 2026. Code: `src/stress.py`; notebook 02.
+
+### R8. Crisis limits reduce losses in most crises, but not in 2022
+
+**Purpose:** To test whether a portfolio built to limit losses in three crises also limits them in others.
+
+**Test:** The portfolio is estimated on data to December 2019, with losses in 1973-74, 1980-82 and 2008 limited to two-thirds of those of 60/40. It is then applied, unchanged, to the crises that were not used. The measure of success was set before the test: a smaller loss than 60/40 in at least four of six crises.
+
+| | 60/40 | No crisis limit | Crisis limit |
+|---|---|---|---|
+| **Used to build the portfolio** | | | |
+| 1973-74 oil shock | -41.5% | -36.3% | -27.7% |
+| 1980-82 recession | -15.3% | -16.5% | -10.2% |
+| 2008 financial crisis | -29.2% | -23.0% | -19.4% |
+| **Not used** | | | |
+| 1979-80 rate shock | -13.6% | -12.2% | -12.9% |
+| 1987 crash | -18.1% | -15.4% | -8.4% |
+| 1989-90 Gulf War | -12.4% | -14.9% | -10.7% |
+| 2000-02 technology bubble | -24.8% | -12.0% | +5.0% |
+| 2020 pandemic | -8.5% | -7.8% | -3.6% |
+| 2022 inflation | -25.3% | -28.5% | -27.7% |
+
+*Total returns after inflation, with monthly rebalancing.*
+
+**Result:** The portfolio lost less than 60/40 in five of the six crises that were not used, and stayed within two-thirds of its loss in three of them. In 2022 it lost more than 60/40. On the data used to build it, the limit reduced growth from 7.7% to 7.2% a year, against 7.4% for 60/40.
+
+**Interpretation:** The portfolio performed well in crises that began in the stock market and poorly when interest rates rose. More than half of it is held in bonds, because falling rates gave long-term bonds high returns from 2008 to 2019. In 1979-80 and 2022, rising rates reduced the value of bonds and stocks together. The limit in 1973-74, which was also a period of high inflation and rising rates, did not prevent this. Gold doubled in value after inflation in 1973-74 and offset part of the losses, whereas it fell in 2022.
+
+**Source:** Yahoo Finance and the long-history sources in methodology 1.1, December 2026. Code: `src/optimizer.py`, `src/stress.py`; notebook 03.
