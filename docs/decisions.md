@@ -123,7 +123,7 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 ### D20. Losses in three crises are limited to two-thirds of 60/40
 **Decision:** The portfolio may lose at most two-thirds of what 60/40 lost in 1973-74, 1980-82 and 2008. The volatility limit is kept.
 
-**Why:** Volatility does not distinguish between losses that are spread out and losses that follow one another, so a portfolio can meet the volatility limit and still lose heavily in a crisis. A relative limit adapts to the severity of each crisis. Both limits are needed because stress tests alone can be passed by portfolios with large losses elsewhere (Alexander, Baptista and Yan, 2011).
+**Why:** Volatility does not distinguish between losses that are spread out and losses that follow one another, so a portfolio can meet the volatility limit and still lose heavily in a crisis. The limit is set relative to 60/40 because a fixed limit would be too strict in a severe crisis and too loose in a mild one. Managing risk relative to a benchmark follows Basak, Shapiro and Teplá (2006). The choice of 60/40 is ours: it is a realistic alternative for a client and has the same volatility limit as the portfolio. Both limits are needed because stress tests alone can be passed by portfolios with large losses elsewhere (Alexander, Baptista and Yan, 2011).
 
 **Limitation:** Two-thirds is a judgement and does not come from the literature. Results are therefore also reported at 80% and one-half.
 
