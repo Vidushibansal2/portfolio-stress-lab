@@ -157,7 +157,17 @@ The shrinkage intensity $\delta$ is the estimation error of $C$ divided by its s
 
 **Limitations.** The estimator assumes that returns are independent over time and come from one stable distribution.
 
-### 2.4 Inflation, fees and taxes
+### 2.4 Resampled optimization
+
+Mean-variance optimization treats its inputs as exact, so a small change in expected returns can change the weights substantially. Resampling (Michaud, 1998; Michaud and Michaud, 2008) reduces this sensitivity by averaging over many plausible versions of the inputs.
+
+**Method.** Monthly returns are simulated from a multivariate normal distribution with the estimated means and covariances. New inputs are calculated from the simulated returns, and the optimizer is run with the same constraints as in section 2.2. This is repeated 500 times, and the resampled portfolio is the average of the 500 sets of weights.
+
+**Length of each history.** Each simulated history has 144 months, the number available from 2008 to 2019. Longer histories give results closer to standard mean-variance optimization, while shorter ones spread the weights more evenly. The length was fixed before the results were seen.
+
+**Limitations.** Every simulated history is based on the same estimates, so resampling reduces the effect of noise but does not correct for an unusual sample period. Because short selling is not allowed, volatile assets can receive a higher average weight than their expected return justifies.
+
+### 2.5 Inflation, fees and taxes
 
 **Inflation.** Monthly inflation is compounded over the sample and expressed as an annual rate, $\pi$. Growth after inflation is $(1 + CAGR) / (1 + \pi) - 1$.
 

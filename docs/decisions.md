@@ -102,6 +102,15 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Taxes can change the ranking, because interest and long-term gains are often taxed at different rates. The main results do not show this.
 
+### D21. Resampling uses 500 histories of 144 months
+**Decision:** The resampled portfolio is the average of 500 optimized portfolios. Each one is built from a simulated history of 144 months, using estimates from January 2008 to December 2019.
+
+**Why:** The length of each history represents how much the estimates are trusted. Setting it to the number of months actually observed adds no further assumption. The data ends in 2019 so that later months can be used to test the portfolio.
+
+**Alternative considered:** A shorter history would spread the weights more evenly. There was no objective basis for choosing a particular length, and selecting one after seeing the results would favor whichever performed best.
+
+**Limitation:** Simulated returns follow a normal distribution, which understates extreme months. The simulations are therefore used only to construct weights and not to measure crisis losses.
+
 ## Crises
 
 ### D13. Crisis months are defined by a VIX percentile
