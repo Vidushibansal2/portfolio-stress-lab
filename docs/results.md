@@ -125,25 +125,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 ## Crises
 
-### R5. Mean-variance optimization does not consistently limit crisis losses
-
-**Purpose:** To measure how each portfolio performed in the crises covered by the ETF data.
-
-**Test:** Total return after inflation from the first to the last month of each crisis, with monthly rebalancing.
-
-| | Equal weight | 60/40 | MVO |
-|---|---|---|---|
-| January 2008 to February 2009 | -27.0% | -29.2% | -24.0% |
-| January to March 2020 | -11.6% | -8.5% | -12.6% |
-| January to September 2022 | -21.6% | -25.3% | -17.6% |
-
-**Result:** MVO lost less than 60/40 in 2008 and 2022, and more in 2020.
-
-**Interpretation:** 60/40 lost almost as much in 2022 as in 2008, because Treasuries fell together with stocks. MVO holds no Treasuries, so it avoided that loss in 2022 but had no protection from them in 2020. Its weights were estimated on data that includes all three crises, which favors MVO.
-
-**Source:** Yahoo Finance and the Consumer Price Index (FRED), December 2026. Code: `src/stress.py`; notebook 02.
-
-### R8. Crisis limits reduce losses in most crises, but not in 2022
+### R8. Crisis limits reduce losses in most crises, but growth fell behind after 2019
 
 **Purpose:** To test whether a portfolio built to limit losses in three crises also limits them in others.
 
@@ -165,8 +147,20 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 *Total returns after inflation, with monthly rebalancing.*
 
+| January 2020 to October 2026 | 60/40 | No crisis limit | Crisis limit |
+|---|---|---|---|
+| CAGR | 9.0% | 6.2% | 4.0% |
+| Annual volatility | 11.3% | 12.5% | 11.0% |
+| Maximum drawdown | -20.5% | -23.9% | -23.2% |
+
+*Before inflation, with monthly rebalancing. This period was not used to build the portfolios.*
+
 **Result:** The portfolio lost less than 60/40 in five of the six crises that were not used, and stayed within two-thirds of its loss in three of them. In 2022 it lost more than 60/40. On the data used to build it, the limit reduced growth from 7.7% to 7.2% a year, against 7.4% for 60/40.
+
+From January 2020 to October 2026, which was not used to build the portfolio, the crisis-limit portfolio grew 4.0% a year, against 9.0% for 60/40. Its alpha was -4.0% a year (t-statistic -2.2), and its maximum drawdown was larger (23% against 21%). Smaller losses in most crises did not compensate for lower growth.
 
 **Interpretation:** The portfolio performed well in crises that began in the stock market and poorly when interest rates rose. More than half of it is held in bonds, because falling rates gave long-term bonds high returns from 2008 to 2019. In 1979-80 and 2022, rising rates reduced the value of bonds and stocks together. The limit in 1973-74, which was also a period of high inflation and rising rates, did not prevent this. Gold doubled in value after inflation in 1973-74 and offset part of the losses, whereas it fell in 2022.
 
-**Source:** Yahoo Finance and the long-history sources in methodology 1.1, December 2026. Code: `src/optimizer.py`, `src/stress.py`; notebook 03.
+Both the estimates and the limit contributed to the lower growth after 2019. The optimized portfolio without a crisis limit grew 2.8 percentage points a year less than 60/40, and the limit reduced growth by a further 2.2 points.
+
+**Source:** Yahoo Finance and the long-history sources in methodology 1.1, December 2026. Code: `src/optimizer.py`, `src/stress.py`, `src/performance.py`; notebook 03.

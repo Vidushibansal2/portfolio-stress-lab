@@ -144,3 +144,27 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 - The main analysis uses two events, the crash of 1987 and September 2001, both of which were sudden falls in stocks. We use three crises with different causes, lasting from 14 to 21 months.
 - The authors search for the riskiest portfolio that meets the limits. We select the one with the highest growth, so their figures describe an extreme case.
 - Most of their results allow short selling. They report that the problem is smaller without it, but do not give figures.
+
+## Basak, Shapiro and Teplá (2006)
+
+**Citation:** Basak, S., Shapiro, A., and Teplá, L. (2006). Risk Management with Benchmarking. *Management Science*, 52(4), 542-557.
+
+**Summary:** The paper studies a manager whose return must, with a set probability, not fall below that of a benchmark by more than a given amount.
+
+**Key result:** The benchmark and the size of the permitted shortfall determine when the manager performs better or worse than the benchmark. The choice of benchmark is therefore part of the risk decision.
+
+**How we use it:** It supports a crisis limit set relative to a benchmark instead of at a fixed level (decision D20).
+
+**Limits and how we differ:** The model contains one stock index and cash, and is theoretical. It does not consider 60/40 or specify a level for the limit, which are our choices.
+
+## Working (1960)
+
+**Citation:** Working, H. (1960). Note on the Correlation of First Differences of Averages in a Random Chain. *Econometrica*, 28(4), 916-918.
+
+**Summary:** The paper examines what happens when a price series is averaged within each period before its changes are calculated.
+
+**Key result:** Even if prices move at random, the changes between averages are correlated with each other, at about 0.25. The pattern is created by the averaging and is not a property of the market.
+
+**How we use it:** Returns are calculated from month-end prices (decision D3). Where a source reports only monthly averages, as for gold and corporate bond yields, the series is not used to measure volatility or correlation.
+
+**Limits and how we differ:** The result assumes that prices follow a random walk, which is an approximation for real markets.
