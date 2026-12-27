@@ -12,6 +12,7 @@ from src.optimizer import (
     efficient_frontier,
     max_cagr_portfolio,
     portfolio_stats,
+    resampled_weights,
     sample_estimates,
 )
 
@@ -134,3 +135,46 @@ def test_frontier_never_falls_as_risk_limit_rises():
 
     assert len(frontier) == 5
     assert (frontier["CAGR"].diff().dropna() >= -1e-6).all()
+
+
+def test_resampled_weights_stay_within_the_limits():
+    # What: the average of the simulated portfolios is a valid portfolio.
+    # Why:  every run is fully invested with no short selling and a maximum
+    #       weight, so the average must be too.
+    weights = resampled_weights(MU, SIGMA, 0.09, months=144, runs=20, max_weight=0.6)
+    average = weights.mean()
+
+    assert weights.shape == (20, 2)
+    assert average.sum() == pytest.approx(1)
+    assert average.min() >= -1e-6
+    assert average.max() <= 0.6 + 1e-6
+
+
+def test_resampling_is_repeatable():
+    # What: the same seed gives the same weights.
+    # Why:  results in the notebooks must not change between runs.
+    first = resampled_weights(MU, SIGMA, 0.09, months=144, runs=5, max_weight=1, seed=1)
+    second = resampled_weights(MU, SIGMA, 0.09, months=144, runs=5, max_weight=1, seed=1)
+
+    pd.testing.assert_frame_equal(first, second)
+
+
+def test_very_long_histories_give_normal_mvo():
+    # What: with a very long simulated history, resampling changes nothing.
+    # Why:  the estimates are then almost exact, so every run solves the
+    #       original problem.
+    normal = max_cagr_portfolio(MU, SIGMA, 0.09, max_weight=1)
+    weights = resampled_weights(MU, SIGMA, 0.09, months=1_000_000, runs=5, max_weight=1)
+
+    assert np.allclose(weights.mean(), normal, atol=0.02)
+
+
+def test_identical_assets_get_similar_weights():
+    # What: two assets with the same return and risk share the portfolio.
+    # Why:  single runs favor whichever asset was lucky, and averaging should
+    #       remove that luck.
+    mu, sigma = assets(["A", "B"], [0.07, 0.07], [0.15, 0.15], 0.0)
+    weights = resampled_weights(mu, sigma, 0.30, months=144, runs=500, max_weight=1)
+
+    assert weights["A"].std() > 0.2
+    assert abs(weights["A"].mean() - weights["B"].mean()) < 0.1

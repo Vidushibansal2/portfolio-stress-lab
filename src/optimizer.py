@@ -86,6 +86,28 @@ def max_cagr_portfolio(mu, sigma, max_vol, max_weight=0.25, crisis_limits=None):
     return pd.Series(w.value, index=mu.index, name="weight")
 
 
+def resampled_weights(mu, sigma, max_vol, months, runs=500, max_weight=0.25, seed=0):
+    """
+    Highest-CAGR weights for many simulated histories (Michaud, 1998).
+
+    Each run simulates monthly returns from mu and sigma, estimates new
+    inputs from them and optimizes again. The resampled portfolio is the
+    average of the rows. A row is one run, a column is one asset.
+
+    months: length of each simulated history (fewer = less trust in the inputs)
+    seed:   fixes the random numbers, so the result can be repeated
+    """
+    rng = np.random.default_rng(seed)
+    weights = []
+    for _ in range(runs):
+        history = rng.multivariate_normal(mu / 12, sigma / 12, size=months)
+        history = pd.DataFrame(history, columns=mu.index)
+
+        new_mu, new_sigma = sample_estimates(history)
+        weights.append(max_cagr_portfolio(new_mu, new_sigma, max_vol, max_weight))
+    return pd.DataFrame(weights).reset_index(drop=True)
+
+
 def portfolio_stats(weights, mu, sigma, rf):
     """
     Annual expected return, volatility, CAGR and Sharpe ratio of a portfolio.

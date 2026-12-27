@@ -118,6 +118,21 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 - Return forecasts were simulated by adding noise to realized returns.
 - The benefit grows with the number of assets relative to months. We have 19 assets and 227 months, so a smaller effect is expected.
 
+## Michaud and Michaud (2008)
+
+**Citation:** Michaud, R. O., and Michaud, R. (2008). Estimation Error and Portfolio Optimization: A Resampling Solution. *Journal of Investment Management*, 6(1).
+
+**Summary:** The authors argue that the weakness of mean-variance optimization lies in its inputs, which are estimates but are treated as exact. They propose optimizing many simulated versions of the inputs and averaging the resulting weights.
+
+**Key result:** In an example with 20 US stocks, the maximum-return portfolio under standard optimization holds a single stock, while the resampled portfolio is well diversified. In their simulations, resampling achieves similar returns with less risk.
+
+**How we use it:** The resampled portfolio is compared with standard mean-variance optimization and Black-Litterman. The length of the simulated histories controls how much the inputs are trusted.
+
+**Limits and how we differ:**
+- The performance evidence comes from simulations in which the true returns are known, which is not the case in real markets.
+- The authors developed the method commercially.
+- Portfolios are averaged at the same volatility limit instead of across the full efficient frontier.
+
 ## Levine, Ooi, Richardson and Sasseville (2018)
 
 **Citation:** Levine, A., Ooi, Y. H., Richardson, M., and Sasseville, C. (2018). Commodities for the Long Run. *Financial Analysts Journal*, 74(2), 55-68.

@@ -123,6 +123,32 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 **Source:** Yahoo Finance, December 2026. Code: `src/optimizer.py`; notebook 02.
 
+### R9. Resampling lowers risk but does not improve risk-adjusted return
+
+**Purpose:** To test whether averaging over simulated histories produces a better portfolio than a single optimization.
+
+**Test:** MVO and resampled portfolios are built on 19 assets from January 2008 to December 2019 with the same constraints. They are then held at fixed weights, rebalanced monthly, from January 2020 to October 2026.
+
+| | MVO | Resampled | 60/40 |
+|---|---|---|---|
+| **2008-2019, used to build** | | | |
+| CAGR | 7.7% | 6.9% | 7.4% |
+| Volatility | 8.5% | 7.4% | 8.5% |
+| Sharpe ratio | 0.88 | 0.88 | 0.84 |
+| **2020-2026, not used** | | | |
+| CAGR | 6.2% | 5.6% | 9.0% |
+| Volatility | 12.5% | 10.1% | 11.3% |
+| Sharpe ratio | 0.32 | 0.31 | 0.57 |
+| Maximum drawdown | -23.9% | -20.1% | -20.5% |
+
+**Result:** Resampling increases the number of holdings above 2% from 6 to 11 and reduces both volatility and drawdown. Its Sharpe ratio is nearly identical to that of MVO in both periods. After 2019, neither portfolio outperforms 60/40 or equal weighting (Sharpe ratio of 0.34) on this measure.
+
+**Interpretation:** Across the simulations, the weights of ten assets range from zero to the 25% maximum, so the sample does not reliably identify which assets are most attractive. Averaging removes the concentration this causes, but the estimates still reflect a period of falling interest rates.
+
+The period after 2019 is a single, short sample in which US stocks performed strongly, which favors 60/40. It is not sufficient to rank the methods. The comparison will be repeated over many periods in the backtest. Expected returns are addressed next with the Black-Litterman model.
+
+**Source:** Yahoo Finance and Ken French's data library, December 2026. Code: `src/optimizer.py`, `src/performance.py`; notebook 02.
+
 ## Crises
 
 ### R8. Crisis limits reduce losses in most crises, but growth fell behind after 2019
