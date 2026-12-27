@@ -111,6 +111,22 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Months close to the threshold are classified differently despite similar conditions. The threshold uses the full sample, so it is suitable for historical analysis but would introduce look-ahead bias in a backtest. The VIX does not cover the 1970s.
 
+### D19. A crisis is a real loss of at least 20%
+**Decision:** A period is classified as a crisis if US stocks or 10-year Treasuries lost at least 20% after inflation within about two years.
+
+**Why:** A written rule prevents crises from being selected because they suit a portfolio. Applying it to every month since 1973 confirmed the eight periods already in use and added a ninth, 1989-90, which had been missed.
+
+**Alternative considered:** Using a fall of 20% as a signal to reduce risk. In the six cases since 1973 in which US stocks closed a month at least 20% below their peak, they were lower a year later in three and higher in three, so the signal would not have been reliable.
+
+**Limitation:** The start and end dates require judgement. Moving them by a few months changes the losses of 60/40 by about two percentage points at most.
+
+### D20. Losses in three crises are limited to two-thirds of 60/40
+**Decision:** The portfolio may lose at most two-thirds of what 60/40 lost in 1973-74, 1980-82 and 2008. The volatility limit is kept.
+
+**Why:** Volatility does not distinguish between losses that are spread out and losses that follow one another, so a portfolio can meet the volatility limit and still lose heavily in a crisis. A relative limit adapts to the severity of each crisis. Both limits are needed because stress tests alone can be passed by portfolios with large losses elsewhere (Alexander, Baptista and Yan, 2011).
+
+**Limitation:** Two-thirds is a judgement and does not come from the literature. Results are therefore also reported at 80% and one-half.
+
 ## Research process
 
 ### D10. Literature is documented before the code that depends on it

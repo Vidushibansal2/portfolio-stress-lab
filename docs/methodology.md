@@ -7,7 +7,7 @@ This document describes the data, models and assumptions behind portfolio-stress
 3. Backtesting
 4. Monte Carlo simulation
 5. Crisis correlations
-6. Stress scenarios
+6. Crises and stress scenarios
 7. Private markets
 8. Reverse liquidity stress test
 
@@ -165,9 +165,29 @@ The shrinkage intensity $\delta$ is the estimation error of $C$ divided by its s
 
 **Taxes.** Interest and dividends are taxed when received, and gains when a fund is sold. Payouts that have been taxed and reinvested are added to the cost, so they are not taxed again. The calculation assumes no rebalancing.
 
-## 6. Stress scenarios
+## 6. Crises and stress scenarios
 
-### 6.1 Historical crisis losses
+### 6.1 Definition of a crisis
+
+A crisis is a period in which US stocks or 10-year US Treasuries lost at least 20% after inflation within about two years. The threshold follows the market convention that a fall of 20% separates a bear market from a correction. Losses are measured after inflation because rising prices can cause much of the damage, as in 1973-74.
+
+Nine periods since 1973 meet this definition:
+
+| Crisis | Period | Largest fall | Use |
+|---|---|---|---|
+| Oil shock | Jan 1973 to Sep 1974 | Stocks, 55% | Build |
+| Rate shock | Jul 1979 to Mar 1980 | Treasuries, 23% | Test |
+| Recession | Dec 1980 to Jul 1982 | Stocks, 27% | Build |
+| Crash of 1987 | Sep to Nov 1987 | Stocks, 31% | Test |
+| Gulf War | Sep 1989 to Oct 1990 | Stocks, 20% | Test |
+| Technology bubble | Sep 2000 to Sep 2002 | Stocks, 48% | Test |
+| Financial crisis | Jan 2008 to Feb 2009 | Stocks, 48% | Build |
+| Pandemic | Jan to Mar 2020 | Stocks, 21% | Test |
+| Inflation | Jan to Sep 2022 | Stocks, 29% | Test |
+
+The definition classifies past periods. It is not a trading signal: by the time a fall reaches 20%, most of the protection would come too late.
+
+### 6.2 Historical crisis losses
 
 The loss in a crisis is the total return of the portfolio after inflation, from the first to the last month of the crisis. The portfolio is rebalanced to its original weights every month, consistent with the performance results in section 2:
 
@@ -176,3 +196,23 @@ $$R_c = \prod_{t \in c} \left( 1 + \sum_i w_i \, r^{real}_{i,t} \right) - 1$$
 Real returns are used because inflation can account for much of the loss in purchasing power, as in 1973-74.
 
 **Limitation.** The measure depends on the chosen dates and uses month-end returns, so it can miss larger falls within the period. Investors who rebalance less often would have had different losses.
+
+### 6.3 Crisis limits in the optimizer
+
+The optimizer of section 2.2 is given one additional constraint for each build crisis $c$. The portfolio may lose at most a share $s$ of the loss of 60/40 in the same crisis:
+
+$$\sum_{t \in c} \ln\left(1 + w^\top r^{real}_t\right) \;\ge\; \ln\left(1 + s\, R^{60/40}_c\right)$$
+
+where $R^{60/40}_c$ is the return of 60/40 in the crisis, a negative number. The logarithm turns the product of monthly returns into a sum. This keeps the problem convex and includes monthly rebalancing exactly.
+
+The main case is $s = 2/3$, and results are also shown for 80% and one-half. The objective and all other constraints are unchanged. The volatility limit applies to every month and the crisis limits to three specific periods, so the two address different risks.
+
+*Example.* In 1973-74, 60/40 lost 41.5%. Two-thirds of that is 27.7%, so $1 may not fall below $0.723.
+
+### 6.4 Building and testing
+
+Three crises are used to build the portfolio: 1973-74, 1980-82 and 2008. They were chosen because their causes differ: an oil shock, a recession that followed high interest rates, and a banking crisis. The other six are used only for testing.
+
+Expected returns and correlations are estimated from ETF returns from January 2008 to December 2019, so the pandemic and the inflation of 2022 have no influence on the portfolio. The weights are fixed before the test and are not revised afterwards.
+
+**Limitations.** The portfolio is designed to withstand crises similar to those it was built on, and a crisis with a new cause could lead to larger losses. The constraint limits losses in the past and does not guarantee them in the future. Only 11 assets have the history required.

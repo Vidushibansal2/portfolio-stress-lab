@@ -4,12 +4,14 @@ Portfolio returns during historical crises.
 
 import pandas as pd
 
-# First and last month of each crisis, fixed before portfolios were tested.
+# First and last month of each crisis. Since 1973, US stocks or 10-year
+# Treasuries lost at least 20% after inflation within about two years.
 CRISES = {
     "1973-74 oil shock": ("1973-01", "1974-09"),
     "1979-80 rate shock": ("1979-07", "1980-03"),
     "1980-82 recession": ("1980-12", "1982-07"),
     "1987 crash": ("1987-09", "1987-11"),
+    "1989-90 Gulf War": ("1989-09", "1990-10"),
     "2000-02 technology bubble": ("2000-09", "2002-09"),
     "2008 financial crisis": ("2008-01", "2009-02"),
     "2020 pandemic": ("2020-01", "2020-03"),
