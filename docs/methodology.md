@@ -167,7 +167,49 @@ Mean-variance optimization treats its inputs as exact, so a small change in expe
 
 **Limitations.** Every simulated history is based on the same estimates, so resampling reduces the effect of noise but does not correct for an unusual sample period. Because short selling is not allowed, volatile assets can receive a higher average weight than their expected return justifies.
 
-### 2.5 Inflation, fees and taxes
+### 2.5 Black-Litterman model
+
+Mean-variance optimization is highly sensitive to expected returns, and expected returns estimated from historical averages are noisy. The Black-Litterman model (Black and Litterman, 1992) addresses the input and leaves the optimizer unchanged. It replaces historical averages with a stable, neutral prior derived from the global market portfolio, and combines this prior with investor views in proportion to their reliability.
+
+The optimal portfolio is the market portfolio plus a weighted sum of portfolios that represent the views (He and Litterman, 1999). The market portfolio is the anchor, each view tilts the portfolio away from it, and the confidence in a view determines the size of the tilt. Without views, the model holds the market portfolio.
+
+**Prior: equilibrium returns.** Standard optimization derives weights from expected returns. Reverse optimization does the opposite and derives expected returns from observed market weights:
+
+$$\Pi = \lambda\, \Sigma\, w_{mkt}$$
+
+where $\Pi$ (pi) are the equilibrium excess returns, $\lambda$ (lambda) is the risk aversion of the average investor, $\Sigma$ (sigma) is the covariance matrix and $w_{mkt}$ are the market weights. These are the excess returns at which investors are content to hold the market portfolio. The prior contains no forecast. Assets with a higher covariance with the market portfolio have higher equilibrium returns.
+
+The equilibrium returns are themselves estimates. Their uncertainty is $\tau\Sigma$, where $\tau$ (tau) is a small scalar.
+
+**Views.** A view is a forecast of the return of an asset or a portfolio of assets. The vector $Q$ contains the forecasts, the pick matrix $P$ identifies the assets each forecast refers to, and the diagonal matrix $\Omega$ (omega) contains the variance of the error of each forecast. A lower value represents higher confidence. This project uses one absolute view for each asset except Treasury bills, taken from published sources ([views.md](views.md)).
+
+**Posterior: combined returns.** The posterior expected returns combine the prior and the views:
+
+$$E[R] = \Pi + \tau\Sigma P^\top \left(P\,\tau\Sigma\, P^\top + \Omega\right)^{-1} \left(Q - P\,\Pi\right)$$
+
+The term $Q - P\,\Pi$ is the difference between each view and the equilibrium. The term before it is the confidence, which determines how much of that difference is applied. It depends on the uncertainty of the prior relative to that of the view. As $\Omega$ approaches zero, the posterior converges to the view. As $\Omega$ increases, it converges to the prior. A view equal to the equilibrium return has no effect, regardless of confidence.
+
+For example, with an equilibrium return of 5.6% for stocks, a view of 4.4% and a confidence of 33%, the posterior return is 5.6% + 0.33 × (4.4% - 5.6%) = 5.2%.
+
+**Optimization.** The posterior returns replace historical averages in the optimizer described in section 2.2. The objective and constraints are unchanged. The covariance matrix is increased by the remaining uncertainty of the posterior returns.
+
+**Parameters.**
+
+| Parameter | Value | Basis |
+|---|---|---|
+| Market weights, $w_{mkt}$ | End of 2019 for the test, end of 2023 for the current portfolio | Doeswijk, Lam and Swinkels; decision D25 |
+| Risk aversion, $\lambda$ | 4.0 | Excess return of the global market portfolio divided by its variance, 1970 to 2022; decision D23 |
+| Uncertainty of the prior, $\tau$ | 0.05 | He and Litterman (1999); decision D26 |
+| Views, $Q$ | One for each asset except Treasury bills | Published forecasts; decision D22 |
+| Uncertainty of the views, $\Omega$ | Square of the typical ten-year forecast error | Measured for US stocks and two Treasury maturities, otherwise 0.3 times volatility; decision D24 |
+
+**Data preparation.** Published market weights are available by asset class and are divided among the corresponding ETFs. Stocks are divided into 52% US large, 4% US small, 32% other developed and 12% emerging markets, government bonds into 30% short, 50% intermediate and 20% long, and investment-grade bonds into 62% corporate and 38% mortgage bonds. These divisions are approximations. Forecasts are published as compound returns. They are converted to arithmetic returns by adding half the variance, and to excess returns by subtracting the forecast for Treasury bills.
+
+**Verification.** The implementation reproduces Tables 2, 4 and 7 of He and Litterman (1999), who use an equivalent form of the posterior formula.
+
+**Limitations.** The model improves expected returns but not the covariance matrix, which is still estimated from historical data and can change in a crisis. An incorrect view held with high confidence leads to an incorrect tilt. The value of $\tau$ is a convention. US Treasuries represent the government bonds of all countries. The interpretation of the portfolio as the market plus tilts is exact only without constraints on the weights.
+
+### 2.6 Inflation, fees and taxes
 
 **Inflation.** Monthly inflation is compounded over the sample and expressed as an annual rate, $\pi$. Growth after inflation is $(1 + CAGR) / (1 + \pi) - 1$.
 

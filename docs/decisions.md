@@ -111,6 +111,49 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** Simulated returns follow a normal distribution, which understates extreme months. The simulations are therefore used only to construct weights and not to measure crisis losses.
 
+### D22. Views come from published forecasts
+**Decision:** The Black-Litterman model uses forecasts from a survey of investment firms, one asset manager and Treasury yields. Every asset except Treasury bills has a view.
+
+**Why:** Published forecasts can be checked and dated. Covering every asset avoids selecting only the views that improve the result. The 2019 forecasts also allow a test on later years without hindsight.
+
+**Alternatives considered:** Personal opinions were not used, because there is no record against which their accuracy could be measured. News was not used, because it is reflected in prices quickly and concerns shorter horizons than this portfolio.
+
+**Limitation:** The firms use similar methods and can be wrong at the same time.
+
+### D23. Risk aversion is 4.0
+**Decision:** Risk aversion (lambda) is the excess return of the global market portfolio divided by its variance, from 1970 to 2022.
+
+**Why:** Doeswijk and Swinkels (2024) report an average excess return of 0.34% a month and a standard deviation of 2.90% a month, or about 4.1% and 10% a year. The ratio is 4.0.
+
+**Alternative considered:** He and Litterman (1999) use 2.5, for a market that contains only stocks. The reward for each unit of volatility is almost the same (0.42 in their example and 0.41 here). The value differs because a portfolio that also holds bonds is less volatile.
+
+**Limitation:** The estimate includes data to 2022, so the test from 2020 is not entirely free of later information.
+
+### D24. Uncertainty of the views is measured from past errors
+**Decision:** The uncertainty of a view (omega) is based on the typical error of a comparable forecast over ten years: 4.8 percentage points for US stocks, 1.5 for intermediate Treasuries and 2.5 for long Treasuries. For other assets it is 0.3 times volatility.
+
+**Why:** He and Litterman (1999) take the confidence in each view as given. Measuring it replaces a subjective choice with evidence. The full error is used, including the part caused by chance, so the views have less influence and the portfolio stays closer to the market.
+
+**Alternative considered:** Disagreement between the firms in the survey. It understates the uncertainty, because the firms can all be wrong in the same direction (views.md, section 4).
+
+**Limitation:** The rule for other assets is an assumption, and the evidence covers only about five or six separate ten-year periods.
+
+### D25. Two adjustments to the global market portfolio
+**Decision:** Gold is included with a weight of 2%, and the other weights are reduced in proportion. Infrastructure, Treasury bills, commodities and the US dollar have a market weight of zero.
+
+**Why:** The published weights for 2019 do not include gold, although it is widely held as an investment. In the later version of the dataset, commodities held for investment, which are mainly gold, average 2.4% (Doeswijk and Swinkels, 2024).
+
+Infrastructure companies are already included in the weight of stocks. Treasury bills are not part of the published portfolio. Commodity futures and currency positions have an equal buyer and seller, so their total value for all investors is zero. These assets can still enter the portfolio through their views.
+
+**Limitation:** The weight of gold at the end of 2019 is not known exactly.
+
+### D26. Tau is 0.05
+**Decision:** The uncertainty of the equilibrium returns (tau) is set at 0.05, as in He and Litterman (1999). This is equivalent to an estimate based on 20 years of data.
+
+**Why:** Tau cannot be observed, and there is no agreed method of estimating it. A published value avoids choosing one that improves the results.
+
+**Limitation:** The choice affects the portfolio. With a value of 0.02, the forecast for US stocks has about one-fifth of the weight in the combined return, and with 0.10 slightly more than half.
+
 ## Crises
 
 ### D13. Crisis months are defined by a VIX percentile
