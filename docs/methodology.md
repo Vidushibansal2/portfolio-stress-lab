@@ -181,7 +181,7 @@ where $\Pi$ (pi) are the equilibrium excess returns, $\lambda$ (lambda) is the r
 
 The equilibrium returns are themselves estimates. Their uncertainty is $\tau\Sigma$, where $\tau$ (tau) is a small scalar.
 
-**Views.** A view is a forecast of the return of an asset or a portfolio of assets. The vector $Q$ contains the forecasts, the pick matrix $P$ identifies the assets each forecast refers to, and the diagonal matrix $\Omega$ (omega) contains the variance of the error of each forecast. A lower value represents higher confidence. This project uses one absolute view for each asset except Treasury bills, taken from published sources ([views.md](views.md)).
+**Views.** A view is a forecast of the return of an asset or a portfolio of assets. The vector $Q$ contains the forecasts, the pick matrix $P$ identifies the assets each forecast refers to, and the diagonal matrix $\Omega$ (omega) contains the variance of the error of each forecast. A lower value represents higher confidence. This project uses one absolute view for each asset that has a published forecast ([views.md](views.md)).
 
 **Posterior: combined returns.** The posterior expected returns combine the prior and the views:
 
@@ -200,10 +200,10 @@ For example, with an equilibrium return of 5.6% for stocks, a view of 4.4% and a
 | Market weights, $w_{mkt}$ | End of 2019 for the test, end of 2023 for the current portfolio | Doeswijk, Lam and Swinkels; decision D25 |
 | Risk aversion, $\lambda$ | 4.0 | Excess return of the global market portfolio divided by its variance, 1970 to 2022; decision D23 |
 | Uncertainty of the prior, $\tau$ | 0.05 | He and Litterman (1999); decision D26 |
-| Views, $Q$ | One for each asset except Treasury bills | Published forecasts; decision D22 |
-| Uncertainty of the views, $\Omega$ | Square of the typical ten-year forecast error | Measured for US stocks and two Treasury maturities, otherwise 0.3 times volatility; decision D24 |
+| Views, $Q$ | One for each asset with a published forecast | Published forecasts; decision D22 |
+| Uncertainty of the views, $\Omega$ | Square of the typical ten-year forecast error | Measured for US stocks and Treasuries, applied to similar bonds, otherwise 0.3 times volatility; decision D24 |
 
-**Data preparation.** Published market weights are available by asset class and are divided among the corresponding ETFs. Stocks are divided into 52% US large, 4% US small, 32% other developed and 12% emerging markets, government bonds into 30% short, 50% intermediate and 20% long, and investment-grade bonds into 62% corporate and 38% mortgage bonds. These divisions are approximations. Forecasts are published as compound returns. They are converted to arithmetic returns by adding half the variance, and to excess returns by subtracting the forecast for Treasury bills.
+**Data preparation.** Published market weights are available by asset class and are divided among the corresponding ETFs. Stocks are divided into 52% US large, 4% US small, 32% other developed and 12% emerging markets, government bonds into 30% short, 50% intermediate and 20% long, and investment-grade bonds into 62% corporate and 38% mortgage bonds. These divisions are approximations. Forecasts are published as compound returns. They are converted to arithmetic returns by adding half the variance, and to excess returns by subtracting the cash forecast of the same source.
 
 **Verification.** The implementation reproduces Tables 2, 4 and 7 of He and Litterman (1999), who use an equivalent form of the posterior formula.
 

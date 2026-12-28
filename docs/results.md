@@ -149,6 +149,28 @@ The period after 2019 is a single, short sample in which US stocks performed str
 
 **Source:** Yahoo Finance and Ken French's data library, December 2026. Code: `src/optimizer.py`, `src/performance.py`; notebook 02.
 
+### R10. Black-Litterman produces a more diversified portfolio than mean-variance optimization
+
+**Purpose:** To compare portfolios based on market equilibrium and published forecasts with a portfolio based on historical average returns.
+
+**Test:** The portfolios use a covariance matrix estimated from 2008 to 2019 and the same volatility limit as 60/40. Black-Litterman uses market weights from the end of 2019 and forecasts published by early 2019. The weights are held from January 2020 to October 2026, with monthly rebalancing.
+
+| | MVO | Black-Litterman, no views | Black-Litterman, 2019 views | Global market | 60/40 |
+|---|---|---|---|---|---|
+| Holdings above 2% | 6 | 12 | 10 | 12 | 2 |
+| CAGR | 6.2% | 5.7% | 4.9% | 6.0% | 9.0% |
+| Volatility | 12.5% | 9.9% | 10.8% | 11.0% | 11.3% |
+| Sharpe ratio | 0.32 | 0.33 | 0.23 | 0.33 | 0.57 |
+| Maximum drawdown | -23.9% | -20.0% | -22.8% | -22.2% | -20.5% |
+
+**Result:** Both Black-Litterman portfolios are more diversified than MVO and had lower volatility and smaller drawdowns. Without views, the model achieved a similar Sharpe ratio to MVO with about one-fifth less volatility. With the 2019 views, the Sharpe ratio was 0.23.
+
+**Interpretation:** Starting from market equilibrium reduces the concentration caused by historical averages. The contribution of the views depends on the period. The 2019 forecasts increased the allocation to several bond categories, which lost value when interest rates rose in 2022, and were cautious on US large companies, which performed strongly. The backtest extends the comparison to more periods.
+
+The inputs were corrected after the first results were known. All versions are listed in decision D27.
+
+**Source:** Yahoo Finance, Ken French's data library and the forecasts listed in [views.md](views.md), December 2026. Code: `src/black_litterman.py`; notebook 04.
+
 ## Crises
 
 ### R8. Crisis limits reduce losses in most crises, but growth fell behind after 2019
