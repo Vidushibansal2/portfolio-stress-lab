@@ -20,7 +20,7 @@ def implied_returns(market_weights, sigma, risk_aversion):
     return risk_aversion * sigma @ weights
 
 
-def combine_views(prior, sigma, views, view_returns, view_doubt, tau=0.05):
+def combine_views(prior, sigma, views, view_returns, view_uncertainty, tau=0.05):
     """
     Combine the market's expected returns with the investor's views.
 
@@ -28,7 +28,8 @@ def combine_views(prior, sigma, views, view_returns, view_doubt, tau=0.05):
     views:        one row per view, one column per asset. 1 for the asset
                   expected to win and -1 for the one expected to lose
     view_returns: expected return of each view (0.02 = 2% a year)
-    view_doubt:   standard error of each view (0.01 = plus or minus 1%)
+    view_uncertainty: standard error of each view, the square root of omega
+                  (0.01 = plus or minus 1%)
     tau:          uncertainty of the prior. 0.05 treats it as if it were
                   estimated from 20 years of data
 
@@ -36,16 +37,16 @@ def combine_views(prior, sigma, views, view_returns, view_doubt, tau=0.05):
     """
     P = views[sigma.index].values
     market_say = np.linalg.inv(tau * sigma.values)
-    view_say = np.diag(1 / np.asarray(view_doubt, dtype=float) ** 2)
+    view_say = np.diag(1 / np.asarray(view_uncertainty, dtype=float) ** 2)
 
-    # Average of the prior and the views. The one with less doubt counts more
+    # Average of the prior and the views. The more certain one counts more
     # (He and Litterman, 1999, equations 8 and 9).
     uncertainty = np.linalg.inv(market_say + P.T @ view_say @ P)
     returns = uncertainty @ (
         market_say @ prior[sigma.index].values + P.T @ view_say @ np.asarray(view_returns)
     )
 
-    # Total risk: how much returns vary, plus the doubt about their average.
+    # Total risk: how much returns vary, plus the uncertainty of their average.
     return (
         pd.Series(returns, index=sigma.index),
         sigma + uncertainty,

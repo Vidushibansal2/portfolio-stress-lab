@@ -1,0 +1,20 @@
+ticker,market_2019,market_2023,forecast_2019,source_2019,forecast_2026,source_2026
+SPY,21.2,24.9,6.03,Horizon 2019,6.39,Horizon 2026
+IWM,1.6,2.2,6.55,Horizon 2019,6.78,Horizon 2026
+VEA,13.0,11.6,6.83,Horizon 2019,6.84,Horizon 2026
+VWO,4.9,4.3,7.77,Horizon 2019,7.01,Horizon 2026
+VNQ,5.7,4.0,5.79,Horizon 2019,6.31,Horizon 2026
+BIL,0,0,2.70,Horizon 2019,3.46,Horizon 2026
+SHY,7.6,7.2,2.55,"Treasury yield, December 2018",3.52,"Treasury yield, December 2025"
+IEF,12.7,11.9,2.69,"Treasury yield, December 2018",4.18,"Treasury yield, December 2025"
+TLT,5.1,4.8,2.87,"Treasury yield, December 2018",4.79,"Treasury yield, December 2025"
+TIP,2.2,1.6,3.25,J.P. Morgan 2019,4.47,Horizon 2026
+MBB,6.3,5.6,3.58,Horizon 2019 (core bonds),4.90,Horizon 2026 (core bonds)
+LQD,10.4,9.1,4.50,J.P. Morgan 2019,5.06,Horizon 2026 (long corporate bonds)
+HYG,1.4,1.1,5.10,Horizon 2019,5.75,Horizon 2026
+EMB,2.9,3.9,5.57,Horizon 2019,5.72,Horizon 2026
+GLD,2.0,2.0,2.50,J.P. Morgan 2019,5.50,J.P. Morgan 2026
+DBC,0,0,2.25,J.P. Morgan 2019,4.66,Horizon 2026
+IGF,0,0,6.00,J.P. Morgan 2019,6.90,Horizon 2026
+UUP,0,0,,No published forecast,,No published forecast
+PSP,4.9,7.8,,No published forecast,,No published forecast
