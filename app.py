@@ -2,6 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from src.costs import after_fee, after_tax_value
 from src.data_loader import drop_partial_month, load_monthly_returns
 from src.optimizer import max_cagr_portfolio, portfolio_stats, sample_estimates
 from src.stress import CRISES, crisis_returns
@@ -142,6 +143,55 @@ st.write(
     "The empty space on the right is what you lost."
 )
 st.caption(
-    "Past results, not a prediction. Inflation, fees and taxes are not included. "
+    "Past results, not a prediction. The results above do not include inflation, fees or taxes. "
     "The split between funds is reset every month."
 )
+
+# Fees and taxes are separate from the main results and start at zero.
+st.subheader("What fees and taxes would cost you")
+fee = st.number_input("Advisor fee (% a year)", 0.0, 10.0, 0.0, step=0.25)
+gain_tax = st.number_input("Tax on gains when you sell (%)", 0.0, 100.0, 0.0, step=5.0)
+payout_tax = st.number_input("Tax on interest and dividends (%)", 0.0, 100.0, 0.0, step=5.0)
+payout_yield = st.number_input(
+    "Interest and dividends your funds pay (% a year)", 0.0, 20.0, 0.0, step=0.5
+)
+
+if payout_tax > 0 and payout_yield == 0:
+    st.info("Enter how much interest and dividends your funds pay, or that tax will be zero.")
+
+if fee > 0 or gain_tax > 0 or payout_tax > 0:
+    invested = amount * portfolios[choice]
+
+    def value_after(fee, gain_tax, payout_tax):
+        """Final value, using the same rates (in percent) for every fund."""
+        def every_fund(percent):
+            return pd.Series(percent / 100, index=invested.index)
+
+        return after_tax_value(
+            after_fee(returns, fee / 100),
+            invested,
+            every_fund(payout_yield),
+            every_fund(payout_tax),
+            every_fund(gain_tax),
+        )
+
+    # All three use the same method, so the differences are only fees and taxes.
+    before = value_after(0, 0, 0)
+    with_fee = value_after(fee, 0, 0)
+    with_both = value_after(fee, gain_tax, payout_tax)
+
+    st.table(pd.DataFrame({
+        "Step": ["Before fees and taxes", "Lost to fees", "Lost to taxes", "What you keep"],
+        "Amount": [
+            f"${before:,.0f}",
+            f"${before - with_fee:,.0f}",
+            f"${with_fee - with_both:,.0f}",
+            f"${with_both:,.0f}",
+        ],
+    }).set_index("Step"))
+    st.caption(
+        "The starting figure differs from the one near the top of the page. Here you buy "
+        "once and hold until the end, because resetting the split every month would trigger "
+        "tax each time. Every fund uses the same tax rates, but real rates vary by fund, "
+        "income and country. This is an estimate, not tax advice."
+    )
