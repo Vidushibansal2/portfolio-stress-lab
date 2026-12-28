@@ -33,8 +33,8 @@ GERMANY = pd.Series([0, 0, -0.052 / 0.176, 1, 0, -0.124 / 0.176, 0], NAMES)
 CANADA = pd.Series([0, 1, 0, 0, 0, 0, -1], NAMES)
 
 
-def doubt(view, times=1):
-    """The paper's doubt: as large as the market's own doubt about the trade."""
+def uncertainty(view, times=1):
+    """The paper's choice: as uncertain as the equilibrium return of the view."""
     return np.sqrt(times * 0.05 * (view @ SIGMA @ view))
 
 
@@ -52,7 +52,7 @@ def test_implied_returns_match_table_2():
 def test_one_view_matches_table_4():
     # What: Germany beats the rest of Europe by 5%.
     # Why:  only the three countries in the view should change weight.
-    returns, sigma = combine_views(PRIOR, SIGMA, pd.DataFrame([GERMANY]), [0.05], [doubt(GERMANY)])
+    returns, sigma = combine_views(PRIOR, SIGMA, pd.DataFrame([GERMANY]), [0.05], [uncertainty(GERMANY)])
 
     assert (returns * 100).tolist() == pytest.approx([4.3, 7.6, 9.3, 11.0, 4.5, 7.0, 8.1], abs=0.06)
     assert optimal_weights(returns, sigma) == pytest.approx(
@@ -60,10 +60,10 @@ def test_one_view_matches_table_4():
 
 
 def test_two_views_match_table_7():
-    # What: a second view, and twice the variance of doubt in the first.
-    # Why:  checks several views at once, with different levels of doubt.
+    # What: a second view, and twice the error variance for the first.
+    # Why:  checks several views at once, with different levels of uncertainty.
     returns, sigma = combine_views(
-        PRIOR, SIGMA, pd.DataFrame([GERMANY, CANADA]), [0.05, 0.04], [doubt(GERMANY, 2), doubt(CANADA)])
+        PRIOR, SIGMA, pd.DataFrame([GERMANY, CANADA]), [0.05, 0.04], [uncertainty(GERMANY, 2), uncertainty(CANADA)])
 
     assert optimal_weights(returns, sigma) == pytest.approx(
         [1.5, 53.9, -0.5, 23.6, 11.0, -1.1, 6.8], abs=0.1)

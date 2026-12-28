@@ -133,6 +133,33 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 - The authors developed the method commercially.
 - Portfolios are averaged at the same volatility limit instead of across the full efficient frontier.
 
+## He and Litterman (1999)
+
+**Citation:** He, G., and Litterman, R. (1999). The Intuition Behind Black-Litterman Model Portfolios. Goldman Sachs Investment Management Research. SSRN 334304.
+
+**Summary:** The paper provides an economic interpretation of the Black-Litterman model and compares it with standard mean-variance optimization, using seven national stock markets as an example.
+
+**Key result:** Without constraints, the optimal portfolio is the scaled market portfolio plus a weighted sum of portfolios representing the views. The weight of a view increases with its difference from the equilibrium and with the confidence in it. The view that German stocks will outperform the rest of Europe by 5% changes only the three countries it concerns. When the same view is entered directly as expected returns, the optimizer also changes the weights of countries about which the investor has no opinion.
+
+**How we use it:** The formulas and the value of tau come from this paper, and its tables are used to verify the code.
+
+**Limits and how we differ:**
+- The example contains only stocks. We include bonds, property and gold, and estimate risk aversion for that broader market (decision D23).
+- The confidence in each view is given. We measure it from past forecast errors where data is available (decision D24).
+- The main result assumes no limits on the weights. Our portfolio has a maximum weight, a volatility limit and no short selling, so it holds only approximately.
+
+## Doeswijk, Lam and Swinkels (2014) and Doeswijk and Swinkels (2024)
+
+**Citation:** Doeswijk, R., Lam, T., and Swinkels, L. (2014). The Global Multi-Asset Market Portfolio, 1959-2012. *Financial Analysts Journal*, 70(2), 26-41. Doeswijk, R., and Swinkels, L. (2024). The Risk and Reward of Investing. Working paper.
+
+**Summary:** The first paper estimates the value of all assets held by investors worldwide, and the share of each asset class. The second measures the monthly return and risk of that portfolio from 1970 to 2022.
+
+**Key result:** The global market portfolio earned about 4.1% a year above cash, with a volatility of about 10%.
+
+**How we use it:** The weights are the starting point of the Black-Litterman model, and the return and risk determine risk aversion (decision D23).
+
+**Limits and how we differ:** Their portfolio includes assets that cannot be bought through a fund, such as private real estate. Each asset class is represented here by US-listed ETFs, and the government bonds of all countries by US Treasuries.
+
 ## Levine, Ooi, Richardson and Sasseville (2018)
 
 **Citation:** Levine, A., Ooi, Y. H., Richardson, M., and Sasseville, C. (2018). Commodities for the Long Run. *Financial Analysts Journal*, 74(2), 55-68.
