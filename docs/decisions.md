@@ -112,9 +112,9 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 **Limitation:** Simulated returns follow a normal distribution, which understates extreme months. The simulations are therefore used only to construct weights and not to measure crisis losses.
 
 ### D22. Views come from published forecasts
-**Decision:** The Black-Litterman model uses forecasts from a survey of investment firms, one asset manager and Treasury yields. Every asset except Treasury bills has a view.
+**Decision:** The Black-Litterman model uses forecasts from a survey of investment firms, one asset manager and Treasury yields. An asset has a view only if a forecast has been published for its asset class. The forecast that matches the fund most closely is used, and each view is measured above the cash forecast of the same source. The US dollar and listed private equity have no view.
 
-**Why:** Published forecasts can be checked and dated. Covering every asset avoids selecting only the views that improve the result. The 2019 forecasts also allow a test on later years without hindsight.
+**Why:** Published forecasts can be checked and dated. A substitute chosen by the authors would enter the model with the same authority as a real forecast. Combining the forecast of one firm with the cash rate of another would create differences that neither firm predicted. Including every asset with a published forecast avoids selecting only the views that improve the result. The 2019 forecasts also allow a test on later years without hindsight.
 
 **Alternatives considered:** Personal opinions were not used, because there is no record against which their accuracy could be measured. News was not used, because it is reflected in prices quickly and concerns shorter horizons than this portfolio.
 
@@ -130,9 +130,11 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 **Limitation:** The estimate includes data to 2022, so the test from 2020 is not entirely free of later information.
 
 ### D24. Uncertainty of the views is measured from past errors
-**Decision:** The uncertainty of a view (omega) is based on the typical error of a comparable forecast over ten years: 4.8 percentage points for US stocks, 1.5 for intermediate Treasuries and 2.5 for long Treasuries. For other assets it is 0.3 times volatility.
+**Decision:** The uncertainty of a view (omega) is based on the typical error of a comparable forecast over ten years: 4.8 percentage points for US stocks, and 1.5, 3.1 and 4.3 for short, intermediate and long Treasuries. Mortgage, corporate and inflation-linked bonds use the value of intermediate Treasuries, which have a similar sensitivity to interest rates. For other assets it is 0.3 times volatility.
 
 **Why:** He and Litterman (1999) take the confidence in each view as given. Measuring it replaces a subjective choice with evidence. The full error is used, including the part caused by chance, so the views have less influence and the portfolio stays closer to the market.
+
+Treasury errors are measured on returns above cash, because the views are defined in the same way. Volatility alone understates the uncertainty of bonds with stable prices. For short Treasuries it would give 0.3, against a measured error of 1.5.
 
 **Alternative considered:** Disagreement between the firms in the survey. It understates the uncertainty, because the firms can all be wrong in the same direction (views.md, section 4).
 
@@ -143,7 +145,7 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Why:** The published weights for 2019 do not include gold, although it is widely held as an investment. In the later version of the dataset, commodities held for investment, which are mainly gold, average 2.4% (Doeswijk and Swinkels, 2024).
 
-Infrastructure companies are already included in the weight of stocks. Treasury bills are not part of the published portfolio. Commodity futures and currency positions have an equal buyer and seller, so their total value for all investors is zero. These assets can still enter the portfolio through their views.
+Infrastructure companies are already included in the weight of stocks. Treasury bills are not part of the published portfolio. Commodity futures and currency positions have an equal buyer and seller, so their total value for all investors is zero. These assets can still enter the portfolio if their expected return or their diversification benefit justifies it.
 
 **Limitation:** The weight of gold at the end of 2019 is not known exactly.
 
@@ -153,6 +155,20 @@ Infrastructure companies are already included in the weight of stocks. Treasury 
 **Why:** Tau cannot be observed, and there is no agreed method of estimating it. A published value avoids choosing one that improves the results.
 
 **Limitation:** The choice affects the portfolio. With a value of 0.02, the forecast for US stocks has about one-fifth of the weight in the combined return, and with 0.10 slightly more than half.
+
+### D27. Corrections after the first test
+**Decision:** The inputs of the Black-Litterman model were revised three times after the first results were known. All four versions are reported, and the model is not changed further.
+
+| Version | Correction | Sharpe ratio, 2020-2026 |
+|---|---|---|
+| 1 | None | 0.31 |
+| 2 | Views without a published forecast removed (US dollar, listed private equity) | 0.22 |
+| 3 | Omega increased for short Treasuries and mortgage bonds | 0.21 |
+| 4 | Omega of bonds measured on returns above cash, each forecast compared with cash from the same source, closer forecasts for property and bonds | 0.23 |
+
+**Why:** The first portfolio held 16% in the US dollar and later versions up to 24% in mortgage bonds, which led to a review of the inputs. Each correction follows from the definition of the inputs and not from its effect on performance.
+
+**Limitation:** The later versions are no longer a fully independent test, because the results of the first were known.
 
 ## Crises
 
