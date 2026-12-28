@@ -47,7 +47,43 @@ max_vol = portfolio_stats(sixty_forty, mu, sigma, rf=0)["Volatility"]
 optimized = max_cagr_portfolio(mu, sigma, max_vol)
 
 portfolios = {"Equal weight": equal, "60/40": sixty_forty, "Optimized": optimized}
-choice = st.selectbox("Choose a portfolio", list(portfolios))
+OWN = "Your own"
+choice = st.selectbox("Choose a portfolio", [*portfolios, OWN])
+
+if choice == OWN:
+    # Starts as 60/40, so there is always a working example to change.
+    funds = st.multiselect(
+        "Choose your funds",
+        list(returns.columns),
+        default=["SPY", "IEF"],
+        format_func=UNIVERSE.get,
+    )
+    percent = {
+        fund: st.number_input(
+            f"{UNIVERSE[fund]} (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=float(sixty_forty[fund] * 100),
+            step=5.0,
+            format="%.1f",
+            key=f"percent_{fund}",
+        )
+        for fund in funds
+    }
+
+    # Three funds at 33.3% make 99.9%, so a gap of 0.1 is allowed.
+    total = sum(percent.values())
+    gap = round(100 - total, 1)
+    if abs(gap) > 0.1:
+        advice = f"Add {gap:.1f}% more." if gap > 0 else f"Take away {-gap:.1f}%."
+        st.warning(f"Your percentages add up to {total:.1f}%, not 100%. {advice}")
+        st.stop()
+
+    own = pd.Series(0.0, index=mu.index)
+    for fund, share in percent.items():
+        own[fund] = share / total
+    portfolios[OWN] = own
+
 amount = st.number_input("Amount invested ($)", min_value=1, value=100, step=100)
 
 # Chart of the chosen portfolio
@@ -58,7 +94,7 @@ chart = pd.DataFrame({
     "Share of your money (%)": (weights.values * 100).round(1),
 })
 
-st.subheader(f"What the {choice} portfolio holds")
+st.subheader("What your portfolio holds" if choice == OWN else f"What the {choice} portfolio holds")
 st.bar_chart(chart, x="Fund", y="Share of your money (%)", horizontal=True)
 st.write("Each bar is the share of your money in that fund. The bars add up to 100%.")
 
