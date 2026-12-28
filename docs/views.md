@@ -1,0 +1,126 @@
+# Views
+
+The Black-Litterman portfolios combine the returns implied by the global market portfolio with published forecasts. In the model, these forecasts are called views. This document lists every view, its source and how much it is trusted. The model itself is described in [methodology.md](methodology.md), section 2.5.
+
+## 1. Principles
+
+- **Published sources only.** Views come from surveys, asset managers and market yields. No view reflects the opinion of the authors of this project.
+- **Every asset is treated the same way.** Each asset except Treasury bills has a view, so assets are not selected because a favorable forecast exists. A forecast with little evidence behind it has a large uncertainty and little influence.
+- **No hindsight.** The 2019 views were published by early 2019 and are used for the test that begins in January 2020. The 2020 edition of the survey was not used, because most firms had already revised their assumptions for the pandemic.
+- **Uncertainty is measured where possible.** It is based on how far similar forecasts were from the outcome in the past.
+
+## 2. Sources
+
+| Source | Content | Used for |
+|---|---|---|
+| Horizon Actuarial Services, *Survey of Capital Market Assumptions*, 2019 and 2026 editions | Average ten-year forecast of investment firms (34 in 2019 and 43 in 2026) | Most assets |
+| J.P. Morgan Asset Management, *Long-Term Capital Market Assumptions*, 2019 and 2026 editions | Forecasts of one manager for 10 to 15 years | Assets missing from the figures available from the survey |
+| Federal Reserve, H.15 Treasury yields | Yield at the end of the year before | Treasuries |
+
+The 2019 survey figures are taken from a filing that reprints the averages for 11 asset classes (US Department of the Treasury, Carpenters Pension Fund, Detroit and Vicinity, Exhibit 11). The Treasury bill forecast comes from the five-year comparison in the 2020 edition.
+
+## 3. Forecasts
+
+Compound annual return over about ten years, in percent, before inflation.
+
+| Asset | Forecast 2019 | Source | Forecast 2026 | Source |
+|---|---|---|---|---|
+| US large companies (SPY) | 6.03 | Horizon | 6.39 | Horizon |
+| US small companies (IWM) | 6.55 | Horizon | 6.78 | Horizon |
+| Other developed markets (VEA) | 6.83 | Horizon | 6.84 | Horizon |
+| Emerging markets (VWO) | 7.77 | Horizon | 7.01 | Horizon |
+| US property (VNQ) | 5.79 | Horizon | 6.31 | Horizon |
+| Infrastructure (IGF) | 6.00 | J.P. Morgan | 6.90 | Horizon |
+| Listed private equity (PSP) | 6.55 | As US small companies | 6.78 | As US small companies |
+| Treasury bills (BIL) | 2.70 | Horizon | 3.46 | Horizon |
+| Short Treasuries (SHY) | 2.55 | Yield | 3.52 | Yield |
+| Intermediate Treasuries (IEF) | 2.69 | Yield | 4.18 | Yield |
+| Long Treasuries (TLT) | 2.87 | Yield | 4.79 | Yield |
+| Inflation-linked Treasuries (TIP) | 3.25 | J.P. Morgan | 4.47 | Horizon |
+| Mortgage bonds (MBB) | 3.58 | Horizon, core bonds | 4.90 | Horizon, core bonds |
+| Corporate bonds (LQD) | 4.50 | J.P. Morgan | 5.06 | Horizon, long corporate bonds |
+| High-yield bonds (HYG) | 5.10 | Horizon | 5.75 | Horizon |
+| Emerging-market bonds (EMB) | 5.57 | Horizon | 5.72 | Horizon |
+| Gold (GLD) | 2.50 | J.P. Morgan | 5.50 | J.P. Morgan |
+| Commodities (DBC) | 2.25 | J.P. Morgan | 4.66 | Horizon |
+| US dollar (UUP) | 2.70 | As Treasury bills | 3.46 | As Treasury bills |
+
+The same figures are stored in `inputs/forecasts.csv`, which the notebook reads.
+
+### Choices that required judgment
+
+- **Listed private equity.** The survey forecasts 9.2% for private funds. PSP holds listed companies and behaves like public equity, so it is given the forecast for small companies.
+- **US dollar.** UUP holds Treasury bills as collateral. No change in the exchange rate is assumed, because currency movements are difficult to forecast.
+- **Gold.** The World Gold Council also publishes a forecast. It was not used, because the council represents gold producers.
+- **Treasuries.** The survey does not forecast Treasuries by maturity. The starting yield is used, because it has been a reliable guide to the return over the following ten years (section 4).
+- **Infrastructure and property.** The survey does not separate listed from private investments, so these forecasts may not match the listed funds exactly.
+
+### Rationale by asset
+
+The survey and J.P. Morgan publish figures for each asset class. The table summarizes the source of return and the main risk of each asset, based on standard asset pricing arguments and not on the text of those publications.
+
+| Asset | Forecast 2026 | Source of return | Main risk |
+|---|---|---|---|
+| US large companies | 6.4% | Dividends and earnings growth, limited by high valuations | A return of valuations to historical levels |
+| US small companies | 6.8% | Premium over large companies for higher risk and lower liquidity | Higher debt, sensitivity to recessions |
+| Other developed markets | 6.8% | Higher dividend yields and lower valuations than the US | Lower growth, exchange rates |
+| Emerging markets | 7.0% | Highest premium among listed stocks | Political and currency risk |
+| Treasuries (short, intermediate, long) | 3.5%, 4.2%, 4.8% | Yield at purchase | Rising interest rates, increasing with maturity |
+| Inflation-linked Treasuries | 4.5% | Real yield plus inflation | Rising real interest rates |
+| Mortgage bonds | 4.9% | Yield, including compensation for early repayment | Early repayment when interest rates fall |
+| Corporate bonds | 5.1% | Treasury yield plus a credit spread | Wider spreads in a recession |
+| High-yield bonds | 5.8% | Higher credit spread, less expected default losses | Defaults, high correlation with stocks |
+| Emerging-market bonds | 5.7% | Spread for sovereign credit risk | Sovereign default, a stronger US dollar |
+| Gold | 5.5% | Price change only, driven by investment and central bank demand and by inflation | The forecast is about 3% above expected inflation, whereas most research expects 0% to 1% (World Gold Council, 2024) |
+| Commodities | 4.7% | Interest on collateral and changes in futures prices | High volatility, dependence on the economic cycle |
+| Property | 6.3% | Rental income and its growth | Rising interest rates |
+| Infrastructure | 6.9% | Income from long-lived assets | Interest rates, regulation |
+| Listed private equity | 6.8% | Treated as small companies | High debt |
+| US dollar | 3.5% | Interest on Treasury bills | A weaker dollar |
+
+## 4. Uncertainty of the views
+
+Omega ($\omega$) is the typical error of a forecast, in percentage points a year. The model uses its square, the variance of the error. The larger the omega, the less influence the view has on the portfolio.
+
+**Measurement.** For US stocks and two Treasury maturities, a simple forecast made in each month from 1969 to 2016 is compared with the return over the following ten years. Omega is the root mean square of the errors.
+
+| Asset | Forecast | Omega |
+|---|---|---|
+| US stocks (SPY) | Earnings yield, 1 / CAPE, for returns after inflation | 4.8 |
+| Intermediate Treasuries (IEF) | 10-year yield | 1.5 |
+| Long Treasuries (TLT) | 20-year yield | 2.5 |
+
+CAPE is the price of the S&P 500 divided by its average real earnings over the previous ten years.
+
+**Other assets.** No long record of forecasts is available. Omega is set at 0.3 times annual volatility, the ratio measured for US stocks.
+
+**Reliability check.** Omega is useful only if it describes future errors as well as past ones. It is recalculated using only the forecasts whose outcomes were known at the end of 1996, and compared with the forecasts made from 1997 to 2016. If it is reliable, about 68% of the later errors should be smaller than omega.
+
+| Asset | Omega known in 1996 | Later errors smaller than omega | Conclusion |
+|---|---|---|---|
+| US stocks | 4.3 | 47% | Uncertainty was underestimated |
+| Intermediate Treasuries | 1.8 | 85% | Uncertainty was overestimated |
+| Long Treasuries | 2.4 | 56% | Uncertainty was slightly underestimated |
+
+**Alternative considered.** The disagreement among the firms in the survey could be used instead. It was rejected because firms can be wrong together. In 2016 the average forecast for US large companies was 6.6% a year. The US stock market returned 14.8% a year from 2016 to 2025.
+
+## 5. Limitations
+
+- **Little independent evidence.** The starting dates cover almost 50 years, but they overlap. They contain only about five or six separate ten-year periods.
+- **Different forecasts.** The uncertainty for US stocks was measured for the earnings yield and is applied to the survey forecast, which has a shorter record.
+- **Errors are treated as independent.** A rise in inflation could make the forecasts for stocks and bonds wrong at the same time. The model does not yet include this.
+- **One provider for gold.** The forecast for gold comes from a single manager.
+- **Dates.** The 2019 views were a year old when the test began in January 2020.
+
+## 6. Using other views
+
+The forecasts can be replaced by editing `inputs/forecasts.csv`. Returns are entered as compound annual percentages, before inflation. A source should be recorded for every change.
+
+## References
+
+- Horizon Actuarial Services (2019, 2020, 2026). *Survey of Capital Market Assumptions*. https://www.horizonactuarial.com/survey-of-capital-market-assumptions
+- J.P. Morgan Asset Management (2018). *2019 Long-Term Capital Market Assumptions*, US dollar matrix, 23rd edition.
+- J.P. Morgan Asset Management (2025). *2026 Long-Term Capital Market Assumptions*, US dollar matrix, 30th edition.
+- Board of Governors of the Federal Reserve System. *H.15 Selected Interest Rates*.
+- Shiller, R. J. *US Stock Markets 1871-Present and CAPE Ratio*. https://shillerdata.com
+- World Gold Council (2024). *Gold's Long-Term Expected Return*.
