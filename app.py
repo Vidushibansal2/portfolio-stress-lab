@@ -18,6 +18,9 @@ BAR_COLOR = "#256abf"
 
 DATA_FOLDER = Path(__file__).parent / "data"
 
+# Every result stops here, so the numbers do not change from month to month
+LAST_MONTH = "2026-10"
+
 
 @st.cache_data(show_spinner="Downloading fund prices. This can take a minute.")
 def load_returns():
@@ -48,7 +51,7 @@ def load_history(etf_returns):
     """
     joined = join_histories(etf_returns, load_long_history(DATA_FOLDER))
     others = etf_returns.drop(columns=joined.columns)
-    history = pd.concat([joined, others], axis=1).sort_index().loc["1970":]
+    history = pd.concat([joined, others], axis=1).sort_index().loc["1970":LAST_MONTH]
 
     inflation = inflation_from_cpi(load_cpi(DATA_FOLDER / "CPIAUCNS.csv"))
     return history, history.apply(lambda asset: real_return(asset, inflation))
@@ -56,7 +59,7 @@ def load_history(etf_returns):
 
 st.title("Portfolio Stress Lab")
 try:
-    all_returns = load_returns()
+    all_returns = load_returns().loc[:LAST_MONTH]
 except ValueError:
     st.error("Some fund prices did not download. Wait a minute, then refresh the page.")
     st.stop()
@@ -324,6 +327,8 @@ else:
         "Above zero, they usually moved together, so Treasuries helped less."
     )
     st.caption(
-        "Stocks are the US market, and Treasuries are 10-year US government bonds. "
-        "SPY and IEF are used once those funds exist. Returns are before inflation."
+        "Source: Yahoo Finance for SPY (US stocks) and IEF (Treasuries). For the years before "
+        "those funds existed, stocks are the US market from Ken French's data library, and "
+        "Treasuries are 10-year bonds priced from the Federal Reserve's H.15 yields. "
+        f"Data to {history.index[-1]:%B %Y}, before inflation."
     )
