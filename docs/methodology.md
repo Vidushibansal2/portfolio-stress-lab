@@ -121,7 +121,7 @@ From January 1990 to December 2026, the threshold is 28.1 and 45 of 444 months a
 
 ### 2.1 Inputs
 
-The optimizer needs the expected return of each asset, $\mu$, and the covariance matrix, $\Sigma$, which describes how the assets move together. Both are estimated from the monthly total returns of 19 ETFs from January 2008 to November 2026 and annualized by multiplying by 12. The other three ETFs, BIZD, Bitcoin and DBMF, are excluded because their short histories would remove 2008 from the sample (decision D15). The risk-free rate is used only for the Sharpe ratio.
+The optimizer needs the expected return of each asset, $\mu$, and the covariance matrix, $\Sigma$, which describes how the assets move together. Both are estimated from the monthly total returns of 19 ETFs from January 2008 to December 2019 and annualized by multiplying by 12. Later months are used only for testing. The other three ETFs, BIZD, Bitcoin and DBMF, are excluded because their short histories would remove 2008 from the sample (decision D15). The risk-free rate is used only for the Sharpe ratio.
 
 ### 2.2 Mean-variance optimization
 
@@ -187,7 +187,7 @@ The equilibrium returns are themselves estimates. Their uncertainty is $\tau\Sig
 
 $$E[R] = \Pi + \tau\Sigma P^\top \left(P\,\tau\Sigma\, P^\top + \Omega\right)^{-1} \left(Q - P\,\Pi\right)$$
 
-The term $Q - P\,\Pi$ is the difference between each view and the equilibrium. The term before it is the confidence, which determines how much of that difference is applied. It depends on the uncertainty of the prior relative to that of the view. As $\Omega$ approaches zero, the posterior converges to the view. As $\Omega$ increases, it converges to the prior. A view equal to the equilibrium return has no effect, regardless of confidence.
+The term $Q - P\,\Pi$ is the difference between each view and the equilibrium. The term before it is the confidence, which determines how much of that difference is applied. The source of omega and the resulting confidence for each asset are listed in [views.md](views.md), section 4. It depends on the uncertainty of the prior relative to that of the view. As $\Omega$ approaches zero, the posterior converges to the view. As $\Omega$ increases, it converges to the prior. A view equal to the equilibrium return has no effect, regardless of confidence.
 
 For example, with an equilibrium return of 5.6% for stocks, a view of 4.4% and a confidence of 33%, the posterior return is 5.6% + 0.33 × (4.4% - 5.6%) = 5.2%.
 
@@ -208,6 +208,8 @@ For example, with an equilibrium return of 5.6% for stocks, a view of 4.4% and a
 **Verification.** The implementation reproduces Tables 2, 4 and 7 of He and Litterman (1999), who use an equivalent form of the posterior formula.
 
 **Limitations.** The model improves expected returns but not the covariance matrix, which is still estimated from historical data and can change in a crisis. An incorrect view held with high confidence leads to an incorrect tilt. The value of $\tau$ is a convention. US Treasuries represent the government bonds of all countries. The interpretation of the portfolio as the market plus tilts is exact only without constraints on the weights.
+
+Currency risk is not a separate decision. The model takes the perspective of a US investor. The funds that hold foreign assets are not hedged, so changes in exchange rates are part of their returns and of the covariance matrix. Black and Litterman (1992) also determine how much currency exposure to hedge, which this model does not.
 
 ### 2.6 Inflation, fees and taxes
 

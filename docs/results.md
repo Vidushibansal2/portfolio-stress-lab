@@ -86,40 +86,44 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 ### R4. Mean-variance optimization adds little over 60/40 at the same risk
 
-**Question:** Does a mean-variance portfolio outperform simple benchmarks?
+**Purpose:** To compare a mean-variance portfolio with simple benchmarks at the same level of risk.
 
-**Test:** 19 assets from January 2008 to November 2026 (227 months). The portfolio is evaluated on the same data used to build it.
+**Test:** 19 assets from January 2008 to December 2019 (144 months). The portfolio is evaluated on the same data used to build it. Later months are used in R9.
 
 | | Equal weight | 60/40 | MVO |
 |---|---|---|---|
-| CAGR | 4.8% | 7.7% | 8.0% |
-| CAGR after inflation | 2.2% | 5.0% | 5.4% |
-| Volatility | 8.7% | 9.6% | 9.6% |
-| Sharpe ratio | 0.43 | 0.71 | 0.74 |
+| CAGR | 4.5% | 7.4% | 7.7% |
+| CAGR after inflation | 2.7% | 5.6% | 5.9% |
+| Volatility | 8.4% | 8.5% | 8.5% |
+| Sharpe ratio | 0.51 | 0.84 | 0.88 |
 
-**Result:** At the same volatility, MVO has a CAGR 0.3 percentage points higher than 60/40. It holds 5 of the 19 assets, with SPY, IWM and GLD at the 25% maximum and 22.4% in UUP.
+**Result:** At the same volatility, MVO has a CAGR 0.4 percentage points higher than 60/40. It holds 6 of the 19 assets, with SPY and TLT at the 25% maximum, 22.1% in IWM and 18.3% in LQD.
 
-**Interpretation:** The difference is not statistically significant. MVO's average return is 0.36 percentage points a year higher, with a standard error of 1.09 points (t-statistic 0.33). The test is also in-sample, which favors MVO.
+**Interpretation:** The difference is not statistically significant. MVO's average return is 0.36 percentage points a year higher, with a standard error of 1.00 point (t-statistic 0.36). The test is also in-sample, which favors MVO.
 
 **Source:** Yahoo Finance, Ken French's data library and the Consumer Price Index (FRED), December 2026. Code: `src/optimizer.py`; notebook 02.
 
-### R6. Shrinking correlations has little effect on the portfolio
+### R6. Shrinking correlations does not remove the concentration
 
 **Purpose:** To test whether estimation error in correlations explains the concentration of the MVO portfolio.
 
-**Test:** MVO is repeated with Ledoit-Wolf correlations, with the same expected returns, volatilities and constraints. The comparison is also made without the 25% maximum weight, which could hide a change.
+**Test:** MVO is repeated with Ledoit-Wolf correlations, with the same data, expected returns, volatilities and constraints. The comparison is also made without the 25% maximum weight, which could hide a change.
 
 | Weight (%) | MVO | Ledoit-Wolf | MVO, no maximum | Ledoit-Wolf, no maximum |
 |---|---|---|---|---|
-| SPY | 25.0 | 25.0 | 56.8 | 56.5 |
-| GLD | 25.0 | 25.0 | 25.9 | 26.1 |
-| IWM | 25.0 | 25.0 | 0.0 | 0.0 |
-| UUP | 22.4 | 22.0 | 17.3 | 17.4 |
-| VNQ | 2.6 | 3.0 | 0.0 | 0.0 |
+| SPY | 25.0 | 25.0 | 54.0 | 46.3 |
+| TLT | 25.0 | 25.0 | 43.7 | 42.3 |
+| IWM | 22.1 | 21.2 | 0.0 | 5.5 |
+| LQD | 18.3 | 20.0 | 0.0 | 0.9 |
+| GLD | 7.3 | 7.3 | 2.4 | 4.7 |
+| IEF | 2.3 | 0.0 | 0.0 | 0.0 |
+| VNQ | 0.0 | 1.5 | 0.0 | 0.0 |
 
-**Result:** The estimated shrinkage is 5.6%, and no weight changes by more than 0.4 percentage points.
+*UUP, with 0.2% in the last column, is not shown.*
 
-**Interpretation:** Estimation error in correlations is not the main cause of the concentration. The sample is long relative to the number of assets, so the correlations are estimated fairly well. This is consistent with Chopra and Ziemba (1993), who find that errors in expected returns matter far more than errors in covariances. Expected returns are addressed next with the Black-Litterman model.
+**Result:** The estimated shrinkage is 11.1%. With the maximum weight, no weight changes by more than 2.3 percentage points, and four assets hold about 90% of both portfolios. Without it, 7.7 percentage points move from SPY to other assets, mainly IWM.
+
+**Interpretation:** Estimation error in correlations is not the main cause of the concentration. This is consistent with Chopra and Ziemba (1993), who find that errors in expected returns matter far more than errors in covariances. Expected returns are addressed with resampling (R9) and the Black-Litterman model (R10).
 
 **Source:** Yahoo Finance, December 2026. Code: `src/optimizer.py`; notebook 02.
 

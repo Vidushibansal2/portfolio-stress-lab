@@ -116,7 +116,7 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 **Limits and how we differ:**
 - The test covers US stocks only. We combine several asset classes and use a different target.
 - Return forecasts were simulated by adding noise to realized returns.
-- The benefit grows with the number of assets relative to months. We have 19 assets and 227 months, so a smaller effect is expected.
+- The benefit grows with the number of assets relative to months. We have 19 assets and 144 months, so a smaller effect is expected.
 
 ## Michaud and Michaud (2008)
 
