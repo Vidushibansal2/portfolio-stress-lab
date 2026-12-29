@@ -53,7 +53,7 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Evidence:** From August 2002 to November 2026, average annual returns were 3.16% without roll-down, 3.92% with linear interpolation and 3.62% with the fitted curve, against 3.61% for IEF. From 1973 to 2018, the fitted curve gives 7.43%, against 7.26% for the CRSP series reported by Swinkels (2019).
 
-**Limitation:** The size of roll-down is an estimate. The 7-year yield begins in July 1969, so earlier months are not covered.
+**Limitation:** The size of roll-down is an estimate. The constructed series and the ETF can also differ because recently issued Treasuries trade at slightly lower yields than older ones, and because IEF holds bonds with maturities of 7 to 10 years. The 7-year yield begins in July 1969, so earlier months are not covered.
 
 ### D18. Early crises use long-history sources
 
@@ -79,12 +79,12 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** CAGR suits investors focused on long-run growth, not every investor. The 60/40 limit and the 25% maximum weight are conventions, so results are also reported at other risk levels and without the maximum weight.
 
-### D15. Portfolios are estimated on 19 assets from January 2008
-**Decision:** BIZD, Bitcoin and DBMF are excluded from the main sample.
+### D15. Portfolios are estimated on 19 assets from 2008 to 2019
+**Decision:** Portfolios are estimated on data from January 2008 to December 2019, and later months are used only for testing. BIZD, Bitcoin and DBMF are excluded from the main sample.
 
-**Why:** The optimizer needs a return for every asset in every month. Including all 22 assets would start the sample in June 2019 and remove the 2008 financial crisis.
+**Why:** The optimizer needs a return for every asset in every month. Including all 22 assets would start the sample in June 2019 and remove the 2008 financial crisis. Ending the sample in 2019 keeps the crises of 2020 and 2022 for testing.
 
-**Limitation:** The sample covers one period, in which US stocks and gold performed strongly.
+**Limitation:** The sample covers one period, in which US stocks and long-term Treasuries performed strongly.
 
 ### D16. Correlations are shrunk toward zero
 **Decision:** Correlations are estimated with Ledoit-Wolf shrinkage. The target is zero correlation, and volatilities are not changed.
@@ -169,6 +169,13 @@ Infrastructure companies are already included in the weight of stocks. Treasury 
 **Why:** The first portfolio held 16% in the US dollar and later versions up to 24% in mortgage bonds, which led to a review of the inputs. Each correction follows from the definition of the inputs and not from its effect on performance.
 
 **Limitation:** The later versions are no longer a fully independent test, because the results of the first were known.
+
+### D28. Foreign assets are not hedged
+**Decision:** Foreign funds are held without currency hedging. The US dollar is available to the optimizer as a separate asset.
+
+**Why:** Unhedged funds are what most individual investors hold, and their returns in dollars already include currency movements. Campbell, Serfaty-de Medeiros and Viceira (2010) find that the US dollar tended to move against world stock markets from 1975 to 2005, so it can reduce portfolio risk despite a low average return. This effect enters the model through correlations and not through a view.
+
+**Limitation:** The dollar does not rise in every crisis, and the amount of currency exposure is not optimized separately.
 
 ## Crises
 

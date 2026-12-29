@@ -93,9 +93,24 @@ Omega ($\omega$) is the typical error of a forecast, in percentage points a year
 | Intermediate Treasuries (IEF) | 10-year yield minus the Treasury bill yield | 3.1 |
 | Long Treasuries (TLT) | 20-year yield minus the Treasury bill yield | 4.3 |
 
-CAPE is the price of the S&P 500 divided by its average real earnings over the previous ten years.
+CAPE is the price of the S&P 500 divided by its average real earnings over the previous ten years. Over the same period, the earnings yield had a smaller typical error (4.8 percentage points) than the long-run average return (5.3) or the return of the previous ten years (8.8).
 
 **Other assets.** No long record of forecasts is available. Mortgage, corporate and inflation-linked bonds use the omega of intermediate Treasuries, which have a similar sensitivity to interest rates. For the remaining assets, omega is set at 0.3 times annual volatility, the ratio measured for US stocks.
+
+**Confidence.** The publishers do not state how confident they are in their forecasts, so the confidence in each view is derived from omega. It is the share of the gap between the view and the equilibrium return that the model applies. For a single asset it is
+
+$$\text{confidence} = \frac{\tau\sigma^2}{\tau\sigma^2 + \omega^2}$$
+
+where $\sigma$ (sigma) is the volatility of the asset and $\tau$ (tau) is 0.05. The table uses volatilities from 2008 to 2019. In the full model, views on related assets also influence each other, so the final change can differ.
+
+| Asset | Source of omega | Confidence |
+|---|---|---|
+| US large companies | Past errors of the earnings yield (1 / CAPE) | 33% |
+| Short, intermediate and long Treasuries | Past errors of the yield above cash | 3%, 18%, 35% |
+| Mortgage, inflation-linked and corporate bonds | Omega of intermediate Treasuries | 4%, 15%, 23% |
+| All other assets with a view | 0.3 times volatility | 36% |
+
+The confidence is low for assets with stable prices, because their equilibrium return is already estimated precisely. It is the same for all assets that use the volatility rule, so for these assets it does not reflect the quality of the individual forecast.
 
 **Reliability check.** Omega is useful only if it describes future errors as well as past ones. It is recalculated using only the forecasts whose outcomes were known at the end of 1996, and compared with the forecasts made from 1997 to 2016. If it is reliable, about 68% of the later errors should be smaller than omega.
 
