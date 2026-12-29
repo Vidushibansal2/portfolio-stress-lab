@@ -270,3 +270,34 @@ Three crises are used to build the portfolio: 1973-74, 1980-82 and 2008. They we
 Expected returns and correlations are estimated from ETF returns from January 2008 to December 2019, so the pandemic and the inflation of 2022 have no influence on the portfolio. The weights are fixed before the test and are not revised afterwards.
 
 **Limitations.** The portfolio is designed to withstand crises similar to those it was built on, and a crisis with a new cause could lead to larger losses. The constraint limits losses in the past and does not guarantee them in the future. Only 11 assets have the history required.
+
+## 7. Private markets
+
+### 7.1 Cash flows of a private equity fund
+
+An investor in a private equity fund commits an amount at the start and pays it in parts, when the fund calls it. The cash flows are modeled with Takahashi and Alexander (2002). In each year $t$, the fund grows, pays a distribution and calls capital:
+
+$$D_t = RD_t \, NAV_{t-1} (1 + G), \qquad RD_t = \left( \frac{t}{L} \right)^B$$
+
+$$C_t = RC_t \, (CC - PIC_t)$$
+
+$$NAV_t = NAV_{t-1} (1 + G) - D_t + C_t$$
+
+where $D$ is the distribution, $C$ the capital call and $NAV$ the net asset value at the end of the year. $G$ is growth, $L$ the life of the fund, and $B$ the bow, which determines how late distributions arrive. $RC$ is the call rate, $CC$ the commitment and $PIC$ the capital paid in before the call, so $CC - PIC$ is the unfunded commitment. The minimum yield in the original model is omitted because it is zero for private equity. The inputs are explained in decision D29.
+
+*Example.* With the 13% growth of the paper's sample fund, a fund worth $82.94 after three years grows to $93.72 in year 4. The distribution rate is 4/12 to the power of 2.5, or 6.4%, so $6.01 is paid out. Half of the unfunded $25 is called. The fund ends the year at $100.21.
+
+### 7.2 Crisis years
+
+In a crisis year, growth is replaced by a loss, and the distribution and call rates are multiplied by the factors below. A call can never exceed the unfunded commitment. Years before the crisis are unaffected, because the investor has no advance knowledge of it.
+
+| | Normal | 2008 replay, year 1 | 2008 replay, year 2 | Severe case, both years |
+|---|---|---|---|---|
+| Distributions | 100% | 80% | 35% | 20% |
+| Capital calls | 100% | 100% | 50% | 160% |
+
+*Percent of the normal rate.*
+
+In the first crisis year, the fund loses half as much as US stocks. In the second, it grows at the normal rate. The two crises are explained in decision D30.
+
+**Limitations.** The model is deterministic: the same inputs always produce the same cash flows. Calls are paid at the end of the year, whereas real funds call capital throughout the year.

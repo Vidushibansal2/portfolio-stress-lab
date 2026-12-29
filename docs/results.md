@@ -216,3 +216,29 @@ From January 2020 to October 2026, which was not used to build the portfolio, th
 Both the estimates and the limit contributed to the lower growth after 2019. The optimized portfolio without a crisis limit grew 2.8 percentage points a year less than 60/40, and the limit reduced growth by a further 2.2 points.
 
 **Source:** Yahoo Finance and the long-history sources in methodology 1.1, December 2026. Code: `src/optimizer.py`, `src/stress.py`, `src/performance.py`; notebook 03.
+
+## Private equity
+
+### R11. A crisis delays the payback of a private equity fund and halves its profit
+
+**Purpose:** To measure how a crisis changes the cash flows and the final gain of an investor in one private equity fund.
+
+**Test:** An investor commits $100 to a fund with the inputs of decision D29. The crisis starts in year 5, and US stocks are assumed to fall 40%. The two crises are described in decision D30.
+
+| Per $100 committed | Normal | 2008 replay | Severe case |
+|---|---|---|---|
+| Largest net outlay | $80 | $80 | $88 |
+| Year of payback | 9 | 10 | 10 |
+| Net gain after 12 years | $56 | $24 | $27 |
+
+![Cumulative net cash flow of a private equity fund](images/j_curve.png)
+
+**Result:** The investor is out of pocket for one year longer in both crises, and the net gain falls by about half. The largest outlay increases only in the severe case.
+
+**Interpretation:** The severe case ends with a slightly higher gain because undistributed capital stays invested during the recovery. The cost of the crisis is therefore mainly one of liquidity.
+
+![Net asset value of a private equity fund](images/pe_nav.png)
+
+The value of the fund rises while capital is invested and falls as it is returned. It is highest in the years when the investor has paid the most and received little, so a high value does not mean that cash is available.
+
+**Source:** Calculated from the model, without market data, December 2026. Code: `src/private_equity.py`; notebook 05.
