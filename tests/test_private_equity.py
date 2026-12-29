@@ -1,6 +1,6 @@
 import pytest
 
-from src.private_equity import fund_cash_flows
+from src.private_equity import fund_cash_flows, program_cash_flows
 
 # The inputs of the sample fund in Takahashi and Alexander (2002), page 7
 PAPER = {"call_rates": [0.25, 1 / 3, 0.50], "life": 12, "bow": 2.5, "growth": 0.13}
@@ -74,3 +74,28 @@ def test_calls_never_exceed_the_commitment():
     assert table.loc[4, "Call"] == pytest.approx(25)
     assert table.loc[4, "Unfunded"] == pytest.approx(0)
     assert table["Call"].sum() == pytest.approx(100)
+
+
+def test_program_with_one_fund_is_that_fund():
+    program = program_cash_flows([100] + [0] * 11, PAPER)
+    fund = fund_cash_flows(100, **PAPER)
+    for column in ["Call", "Distribution", "Unfunded", "NAV"]:
+        assert program[column].tolist() == pytest.approx(fund[column].tolist())
+
+
+def test_program_crisis_hits_each_fund_at_its_own_age():
+    # A crisis in calendar year 15 is year 5 for the fund that started in year 11.
+    shock = {"growth": -0.20, "payouts": 0.8, "calls": 1.0}
+    program = program_cash_flows([0] * 10 + [100] + [0] * 9, PAPER, {15: shock})
+    fund = fund_cash_flows(100, **PAPER, crisis={5: shock})
+    assert program.loc[15:20, "NAV"].tolist() == pytest.approx(
+        fund.loc[5:10, "NAV"].tolist()
+    )
+
+
+def test_program_crisis_does_not_touch_later_funds():
+    shock = {"growth": -0.20, "payouts": 0.8, "calls": 1.0}
+    commitments = [0] * 5 + [100] + [0] * 9
+    normal = program_cash_flows(commitments, PAPER)
+    shocked = program_cash_flows(commitments, PAPER, {5: shock})
+    assert shocked.equals(normal)

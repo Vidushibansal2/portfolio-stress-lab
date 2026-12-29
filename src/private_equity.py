@@ -54,3 +54,27 @@ def fund_cash_flows(commitment, call_rates, life, bow, growth, crisis=None):
     table = pd.DataFrame(rows).T
     table["Net cash, cumulative"] = (table["Distribution"] - table["Call"]).cumsum()
     return table
+
+
+def program_cash_flows(commitments, fund, crisis=None):
+    """
+    Capital calls, distributions and value of all funds together, by calendar year.
+
+    commitments: money promised to a new fund in years 1, 2, 3 and so on
+    fund: the inputs of fund_cash_flows, the same for every fund
+    crisis: as in fund_cash_flows, but by calendar year
+    """
+    total = pd.DataFrame()
+    for start, amount in enumerate(commitments, start=1):
+        # The same calendar year is a different year of life for each fund
+        own_crisis = {
+            year - start + 1: change for year, change in (crisis or {}).items()
+        }
+        flows = fund_cash_flows(amount, **fund, crisis=own_crisis)
+
+        # Back to calendar years, then add this fund to the others
+        flows.index = flows.index + start - 1
+        total = total.add(flows, fill_value=0)
+
+    table = total.loc[: len(commitments), ["Call", "Distribution", "Unfunded", "NAV"]]
+    return table.assign(**{"Net cash": table["Distribution"] - table["Call"]})
