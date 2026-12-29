@@ -41,3 +41,36 @@ def test_higher_bow_pays_back_later():
     normal = fund_cash_flows(100, **PAPER)["Distribution"]
     late = fund_cash_flows(100, **{**PAPER, "bow": 4})["Distribution"]
     assert late.loc[:6].sum() < normal.loc[:6].sum()
+
+
+def test_two_crisis_years_by_hand():
+    # A 4-year fund with bow 1 and no normal growth. Calls are 50% of the unfunded.
+    # Year 1: call 50. NAV 50.
+    # Year 2: 50 falls to 40. Payout rate 50% x 0.8 = 40%, so 16. Call 25. NAV 49.
+    # Year 3: payout rate 75% x 0.4 = 30%, so 14.7. Call rate 50% x 0.5, so 6.25.
+    crisis = {
+        2: {"growth": -0.20, "payouts": 0.8, "calls": 1.0},
+        3: {"growth": 0.0, "payouts": 0.4, "calls": 0.5},
+    }
+    table = fund_cash_flows(100, [0.5], life=4, bow=1, growth=0.0, crisis=crisis)
+    assert table["Distribution"].iloc[:3].tolist() == pytest.approx([0, 16, 14.7])
+    assert table["Call"].iloc[:3].tolist() == pytest.approx([50, 25, 6.25])
+    assert table["NAV"].iloc[:3].tolist() == pytest.approx([50, 49, 40.55])
+
+
+def test_years_before_the_crisis_are_unchanged():
+    # The investor does not know that a crisis is coming.
+    crisis = {5: {"growth": -0.20, "payouts": 0.8, "calls": 1.0}}
+    normal = fund_cash_flows(100, **PAPER)
+    shocked = fund_cash_flows(100, **PAPER, crisis=crisis)
+    assert shocked.loc[:4].equals(normal.loc[:4])
+    assert shocked.loc[5, "NAV"] < normal.loc[5, "NAV"]
+
+
+def test_calls_never_exceed_the_commitment():
+    # 50% x 3 would be 150% of the unfunded commitment.
+    crisis = {4: {"growth": 0.0, "payouts": 1.0, "calls": 3.0}}
+    table = fund_cash_flows(100, **PAPER, crisis=crisis)
+    assert table.loc[4, "Call"] == pytest.approx(25)
+    assert table.loc[4, "Unfunded"] == pytest.approx(0)
+    assert table["Call"].sum() == pytest.approx(100)

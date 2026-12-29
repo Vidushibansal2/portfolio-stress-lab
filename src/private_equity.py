@@ -5,7 +5,7 @@ Cash flows and value of a private equity fund, after Takahashi and Alexander (20
 import pandas as pd
 
 
-def fund_cash_flows(commitment, call_rates, life, bow, growth):
+def fund_cash_flows(commitment, call_rates, life, bow, growth, crisis=None):
     """
     Capital calls, distributions and net asset value for each year of one fund.
 
@@ -15,22 +15,30 @@ def fund_cash_flows(commitment, call_rates, life, bow, growth):
     life: years until the fund closes
     bow: how late distributions come. Higher means later.
     growth: yearly growth of the fund as a decimal (0.13 = 13%)
+    crisis: what is different in crisis years. For each year, "growth" replaces
+        the normal growth, and "payouts" and "calls" multiply the normal rates.
+        {5: {"growth": -0.20, "payouts": 0.80, "calls": 1.0}} is a crisis in
+        year 5 with a 20% loss, payouts cut by 20% and unchanged calls.
 
     Calls are paid at the end of the year, so they start to grow the year after.
     The minimum yield in the paper is left out, because it is zero for private equity.
     """
+    normal = {"growth": growth, "payouts": 1.0, "calls": 1.0}
+    crisis = crisis or {}
     unfunded, nav = commitment, 0.0
     rows = {}
     for year in range(1, life + 1):
+        now = crisis.get(year, normal)
+
         # 1. The fund grows
-        nav = nav * (1 + growth)
+        nav = nav * (1 + now["growth"])
 
         # 2. It pays out a share
-        distribution = nav * (year / life) ** bow
+        distribution = nav * (year / life) ** bow * now["payouts"]
 
-        # 3. It calls money
+        # 3. It calls money, but never more than the investor still owes
         rate = call_rates[min(year, len(call_rates)) - 1]
-        call = unfunded * rate
+        call = unfunded * min(rate * now["calls"], 1)
         unfunded = unfunded - call
 
         # 4. Value at the end of the year
