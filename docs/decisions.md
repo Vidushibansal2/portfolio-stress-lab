@@ -202,6 +202,24 @@ Infrastructure companies are already included in the weight of stocks. Treasury 
 
 **Limitation:** Two-thirds is a judgement and does not come from the literature. Results are therefore also reported at 80% and one-half.
 
+## Private equity
+
+### D29. Private equity inputs are updated from the original paper
+**Decision:** The structure of the model follows Takahashi and Alexander (2002), but the growth rate is replaced with a current forecast of 9.2% a year.
+
+**Why:** The authors illustrate their model with a sample fund that grows by 13% a year. They do not present this as a universal figure: when they apply the model to Yale's own funds, they change the inputs for each group, because funds raised in different periods performed very differently. Growth should therefore reflect current expectations. The forecast comes from the same survey as the Black-Litterman views (Horizon, 2026), so public and private assets are treated consistently.
+
+The call rates, fund life and timing of distributions are kept from the paper. They describe how a fund operates, which has changed less over time than returns have.
+
+**Limitation:** Recent research by Amundi (2026) suggests that distributions arrive later than the paper assumes. The effect of slower distributions has not yet been tested.
+
+### D30. Private equity is tested in two crises
+**Decision:** The main test reproduces how private equity funds behaved in 2008 and 2009, during the global financial crisis. A second, more severe test combines the worst outcomes observed between 2007 and 2009: the fall in distributions from their peak in 2007 to their low in 2009, and the rise in capital calls by venture capital funds during the crisis.
+
+**Why:** The financial crisis shows why private equity can create a cash shortage. Distributions fell as soon as markets did, while funds continued to call capital. Calls slowed only a year later. Investors therefore had to keep paying at the time when they received the least. Basing the main test on a real event means that its assumptions can be checked against data. The figures come from Neuberger Berman (2022), Robard (2024) and Robinson and Sensoy (2016).
+
+**Limitation:** In the severe test, the fall in distributions was observed in buyout funds and the rise in calls in venture capital funds. The two did not occur together in the same funds, so the test is a hypothetical scenario. In addition, funds estimate their own values, which tend to fall less than the price an investor would receive in a forced sale.
+
 ## Research process
 
 ### D10. Literature is documented before the code that depends on it

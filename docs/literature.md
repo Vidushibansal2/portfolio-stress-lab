@@ -199,6 +199,21 @@ Each entry: what the paper shows, what we take from it, and where our setup diff
 
 **Limits and how we differ:** The model contains one stock index and cash, and is theoretical. It does not consider 60/40 or specify a level for the limit, which are our choices.
 
+## Takahashi and Alexander (2002)
+
+**Citation:** Takahashi, D., and Alexander, S. (2002). Illiquid Alternative Asset Fund Modeling. *The Journal of Portfolio Management*, 28(2), 90-100.
+
+**Summary:** The paper presents a model for projecting the cash flows and value of illiquid funds, developed at the Yale Investments Office. Investors choose how much to commit, but not when the money is called or returned.
+
+**Key result:** A small number of inputs reproduces the general pattern of Yale's own funds, once the inputs are adjusted to each group of funds.
+
+**How we use it:** It provides the capital calls, distributions and value of each private equity fund (methodology 7.1).
+
+**Limits and how we differ:**
+- The inputs were chosen after the results were known, so the fit is not a test of forecasting ability.
+- The growth rate is replaced with a current forecast (decision D29).
+- The authors suggest changing the inputs for weak markets but do not model a crisis. The crisis years are our addition (decision D30).
+
 ## Working (1960)
 
 **Citation:** Working, H. (1960). Note on the Correlation of First Differences of Averages in a Random Chain. *Econometrica*, 28(4), 916-918.
