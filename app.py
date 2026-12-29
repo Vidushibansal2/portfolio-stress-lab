@@ -8,6 +8,9 @@ from src.optimizer import max_cagr_portfolio, portfolio_stats, sample_estimates
 from src.stress import CRISES, crisis_returns
 from src.universe import UNIVERSE
 
+# Dark enough for white labels to be readable in light and dark mode
+BAR_COLOR = "#256abf"
+
 
 @st.cache_data(show_spinner="Downloading fund prices. This can take a minute.")
 def load_returns():
@@ -34,8 +37,10 @@ except ValueError:
     st.stop()
 st.write(f"Loaded {len(returns)} months of returns for {returns.shape[1]} funds.")
 
-# The three portfolios to choose from
-mu, sigma = sample_estimates(returns)
+# The three portfolios to choose from. Returns and risk are learned from data up
+# to December 2019 only, so 2020 and later are a fair test (as in notebook 02).
+unseen = returns.loc["2020-01":]
+mu, sigma = sample_estimates(returns.loc[:"2019-12"])
 
 equal = pd.Series(1 / len(mu), index=mu.index)
 
@@ -96,30 +101,49 @@ chart = pd.DataFrame({
 })
 
 st.subheader("What your portfolio holds" if choice == OWN else f"What the {choice} portfolio holds")
-st.bar_chart(chart, x="Fund", y="Share of your money (%)", horizontal=True)
+st.altair_chart(
+    alt.Chart(chart).mark_bar(color=BAR_COLOR).encode(
+        x="Share of your money (%)",
+        # Largest share first. labelLimit=0 means names are never cut off.
+        y=alt.Y("Fund", sort="-x", title=None, axis=alt.Axis(labelLimit=0)),
+        tooltip=["Fund", "Share of your money (%)"],
+    )
+)
 st.write("Each bar is the share of your money in that fund. The bars add up to 100%.")
 
-# Gain or loss over the whole period. It is passed to crisis_returns as one
-# long "crisis", so the compounding is done by the project's own code.
-first, last = returns.index[0], returns.index[-1]
-whole_period = {"Whole period": (f"{first:%Y-%m}", f"{last:%Y-%m}")}
-growth = crisis_returns(returns, portfolios[choice], whole_period)["Whole period"]
+def show_growth(name, period_returns):
+    """Show what the amount became if this portfolio was held for a period."""
+    # The period is passed to crisis_returns as one long "crisis", so the
+    # compounding is done by the project's own code.
+    first, last = period_returns.index[0], period_returns.index[-1]
+    period = {"Period": (f"{first:%Y-%m}", f"{last:%Y-%m}")}
+    growth = crisis_returns(period_returns, portfolios[name], period)["Period"]
+    st.metric(
+        f"{name}: \\${amount:,} invested from {first:%B %Y} to {last:%B %Y}",
+        f"${amount * (1 + growth):,.0f}",
+        f"{growth:+.0%}",
+    )
+
 
 st.subheader("What your money became")
-st.metric(
-    f"\\${amount:,} invested from {first:%B %Y} to {last:%B %Y}",
-    f"${amount * (1 + growth):,.0f}",
-    f"{growth:+.0%}",
-)
 if choice == "Optimized":
-    st.warning(
-        "This portfolio was chosen using data from these same years, "
-        "so its results look better than they would have in real life."
+    st.write(
+        "**The fair test: years it had never seen.** This portfolio was chosen using data "
+        "up to December 2019, so only the results from January 2020 show how well it works."
     )
+    show_growth("Optimized", unseen)
+    show_growth("60/40", unseen)
+    st.write(
+        "**The years it learned from.** It was picked because it did well in these years, "
+        "so this result looks better than it would have in real life."
+    )
+    show_growth("Optimized", returns.loc[:"2019-12"])
+else:
+    show_growth(choice, returns)
 
 # Money left after each crisis. The ETF data starts in 2008, so the six older
 # crises need the long-history files.
-recent = {name: dates for name, dates in CRISES.items() if dates[0] >= whole_period["Whole period"][0]}
+recent = {name: dates for name, dates in CRISES.items() if dates[0] >= "2008"}
 losses = crisis_returns(returns, portfolios[choice], recent)
 left = pd.DataFrame({
     "Crisis": losses.index,
@@ -131,17 +155,21 @@ st.subheader("What was left after each crisis")
 bars = alt.Chart(left).encode(
     # The axis ends at the amount invested, so the empty space is the loss.
     x=alt.X("Money left ($)", scale=alt.Scale(domain=[0, max(amount, left["Money left ($)"].max())])),
-    y=alt.Y("Crisis", sort=None, title=None, axis=alt.Axis(labelLimit=200)),
+    y=alt.Y("Crisis", sort=None, title=None, axis=alt.Axis(labelLimit=0)),
     tooltip=["Crisis", alt.Tooltip("Label", title="Money left")],
 )
 st.altair_chart(
-    bars.mark_bar(size=24) + bars.mark_text(align="right", dx=-8, color="black").encode(text="Label"),
+    bars.mark_bar(size=24, color=BAR_COLOR) + bars.mark_text(align="right", dx=-8, color="white").encode(text="Label"),
     height=200,
 )
 st.write(
     f"Each bar is what was left if you invested \\${amount:,} just before that crisis. "
     "The empty space on the right is what you lost."
 )
+if choice == "Optimized":
+    st.write(
+        "This portfolio learned from the 2008 crisis, so only 2020 and 2022 are fair tests of it."
+    )
 st.caption(
     "Past results, not a prediction. The results above do not include inflation, fees or taxes. "
     "The split between funds is reset every month."
@@ -161,6 +189,8 @@ if payout_tax > 0 and payout_yield == 0:
 
 if fee > 0 or gain_tax > 0 or payout_tax > 0:
     invested = amount * portfolios[choice]
+    # The optimized portfolio is judged only on the years it had never seen.
+    held = unseen if choice == "Optimized" else returns
 
     def value_after(fee, gain_tax, payout_tax):
         """Final value, using the same rates (in percent) for every fund."""
@@ -168,7 +198,7 @@ if fee > 0 or gain_tax > 0 or payout_tax > 0:
             return pd.Series(percent / 100, index=invested.index)
 
         return after_tax_value(
-            after_fee(returns, fee / 100),
+            after_fee(held, fee / 100),
             invested,
             every_fund(payout_yield),
             every_fund(payout_tax),
@@ -189,6 +219,7 @@ if fee > 0 or gain_tax > 0 or payout_tax > 0:
             f"${with_both:,.0f}",
         ],
     }).set_index("Step"))
+    st.write(f"Bought in {held.index[0]:%B %Y} and sold in {held.index[-1]:%B %Y}.")
     st.caption(
         "The starting figure differs from the one near the top of the page. Here you buy "
         "once and hold until the end, because resetting the split every month would trigger "
