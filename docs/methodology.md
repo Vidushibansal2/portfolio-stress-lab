@@ -298,6 +298,18 @@ In a crisis year, growth is replaced by a loss, and the distribution and call ra
 
 *Percent of the normal rate.*
 
-In the first crisis year, the fund loses half as much as US stocks. In the second, it grows at the normal rate. The two crises are explained in decision D30.
+In the first crisis year, the fund loses half as much as US stocks. In the second, it grows at the normal rate. A fund that is due to close in a crisis stays open until the crisis is over, and then distributes its remaining value. The two crises are explained in decision D30.
 
 **Limitations.** The model is deterministic: the same inputs always produce the same cash flows. Calls are paid at the end of the year, whereas real funds call capital throughout the year.
+
+### 7.3 Several funds
+
+Investors usually commit to new funds every year, so that they hold funds of different ages at the same time. Each fund is modeled as in section 7.1, and the cash flows are added by calendar year. A crisis reaches every fund in the same calendar year but at a different age, and therefore affects each one differently.
+
+### 7.4 The whole investor
+
+Private equity is combined with the assets that can be sold: stocks, Treasuries and cash. In each year, the investor has to pay capital calls and spending. Distributions are used first, then cash, then Treasuries, and stocks last. If all of these are used up, the remaining amount is recorded as unpaid.
+
+When stocks fall, private equity becomes a larger share of the portfolio although nothing new is bought. This is known as the denominator effect. The share of private equity is measured by net asset value. The unfunded commitment is not included, because it is still held in other assets.
+
+**Limitations.** The investor does not rebalance and never sells private equity. The order of payment protects stocks from being sold at a low price, but leaves a riskier portfolio at the end of the crisis.

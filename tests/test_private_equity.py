@@ -99,3 +99,12 @@ def test_program_crisis_does_not_touch_later_funds():
     normal = program_cash_flows(commitments, PAPER)
     shocked = program_cash_flows(commitments, PAPER, {5: shock})
     assert shocked.equals(normal)
+
+
+def test_fund_that_ends_in_a_crisis_pays_out_the_rest_later():
+    # A 2-year fund with bow 1 and no growth. Everything is called in year 1.
+    # Year 2 should pay out 100, but the crisis cuts it to 20. Year 3 pays 80.
+    crisis = {2: {"growth": 0.0, "payouts": 0.2, "calls": 1.0}}
+    table = fund_cash_flows(100, [1.0], life=2, bow=1, growth=0.0, crisis=crisis)
+    assert table["Distribution"].tolist() == pytest.approx([0, 20, 80])
+    assert table["NAV"].iloc[-1] == pytest.approx(0)

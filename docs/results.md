@@ -242,3 +242,22 @@ Both the estimates and the limit contributed to the lower growth after 2019. The
 The value of the fund rises while capital is invested and falls as it is returned. It is highest in the years when the investor has paid the most and received little, so a high value does not mean that cash is available.
 
 **Source:** Calculated from the model, without market data, December 2026. Code: `src/private_equity.py`; notebook 05.
+
+### R12. Private equity becomes a larger share of the portfolio in a crisis
+
+**Purpose:** To measure how a crisis changes the portfolio of an investor who holds private equity funds, and whether enough cash is available.
+
+**Test:** The investor holds $100 in stocks, $30 in Treasuries, $10 in cash and $61 in private equity, commits $10 to a new fund each year and spends $8. These amounts are illustrative. Stocks fall 40% and do not recover, and Treasuries and cash keep their value.
+
+| | Before | 2008 replay, after 2 years | Severe case, after 2 years |
+|---|---|---|---|
+| Share of private equity | 30% | 40% | 55% |
+| Cash and Treasuries | $40 | $23 | $2 |
+
+![Private equity becomes a larger share of the portfolio in a crisis](images/denominator_effect.png)
+
+**Result:** The share of private equity rises in both crises. In the severe case, cash and Treasuries are almost used up after two years.
+
+**Interpretation:** The investor avoids selling stocks at a low price only because the crisis ends in time. A third year of the severe case would force such a sale. Safe assets should therefore be measured against the payments due in a crisis, and not only as a share of the portfolio.
+
+**Source:** Calculated from the model, without market data, December 2026. Code: `src/liquidity.py`; notebook 05.

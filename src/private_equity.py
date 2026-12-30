@@ -12,7 +12,7 @@ def fund_cash_flows(commitment, call_rates, life, bow, growth, crisis=None):
     commitment: money promised to the fund
     call_rates: share of the unfunded commitment called in years 1, 2, 3 and so
         on. The last rate is used for all later years.
-    life: years until the fund closes
+    life: years until the fund closes, or longer if it would close in a crisis
     bow: how late distributions come. Higher means later.
     growth: yearly growth of the fund as a decimal (0.13 = 13%)
     crisis: what is different in crisis years. For each year, "growth" replaces
@@ -25,16 +25,22 @@ def fund_cash_flows(commitment, call_rates, life, bow, growth, crisis=None):
     """
     normal = {"growth": growth, "payouts": 1.0, "calls": 1.0}
     crisis = crisis or {}
+
+    # A fund that should close in a crisis stays open until the crisis is over
+    last_year = life
+    while last_year in crisis:
+        last_year += 1
+
     unfunded, nav = commitment, 0.0
     rows = {}
-    for year in range(1, life + 1):
+    for year in range(1, last_year + 1):
         now = crisis.get(year, normal)
 
         # 1. The fund grows
         nav = nav * (1 + now["growth"])
 
         # 2. It pays out a share
-        distribution = nav * (year / life) ** bow * now["payouts"]
+        distribution = nav * min(year / life, 1) ** bow * now["payouts"]
 
         # 3. It calls money, but never more than the investor still owes
         rate = call_rates[min(year, len(call_rates)) - 1]

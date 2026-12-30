@@ -220,6 +220,13 @@ The call rates, fund life and timing of distributions are kept from the paper. T
 
 **Limitation:** In the severe test, the fall in distributions was observed in buyout funds and the rise in calls in venture capital funds. The two did not occur together in the same funds, so the test is a hypothetical scenario. In addition, funds estimate their own values, which tend to fall less than the price an investor would receive in a forced sale.
 
+### D31. Private equity is kept outside the optimizer
+**Decision:** The optimizer allocates only assets that can be traded. Private equity is added as a separate share, and the whole portfolio is then tested together.
+
+**Why:** An optimizer assumes that a portfolio can be bought today and rebalanced at any time. Private equity allows neither, because capital is invested over several years and is difficult to sell. Its reported values are also estimates, which makes its risk appear lower than it is. Practice differs: Wellington (2025) sizes private assets in a separate process, while Vanguard (2026) includes them in the same decision as public assets.
+
+**Limitation:** The optimizer does not know that the investor also holds private equity, which tends to fall together with stocks. The total exposure to a fall in stocks is therefore higher than the weights suggest.
+
 ## Research process
 
 ### D10. Literature is documented before the code that depends on it
