@@ -9,9 +9,15 @@ from src.costs import after_fee, after_tax_value
 from src.data_loader import drop_partial_month, load_monthly_returns
 from src.inflation import inflation_from_cpi, load_cpi, real_return
 from src.long_history import join_histories, load_long_history
-from src.optimizer import max_cagr_portfolio, portfolio_stats, sample_estimates
+from src.optimizer import (
+    max_cagr_portfolio,
+    portfolio_stats,
+    resampled_weights,
+    sample_estimates,
+    shrunk_estimates,
+)
 from src.performance import max_drawdown
-from src.stress import CRISES, crisis_returns
+from src.stress import CRISES, crisis_limits, crisis_returns
 from src.universe import FULL_NAMES, UNIVERSE
 
 # Dark enough for white labels to be readable in light and dark mode
@@ -24,6 +30,35 @@ LEFT_OUT = ["BIZD", "BTC-USD", "DBMF"]
 
 # Every result stops here, so the numbers do not change from month to month
 LAST_MONTH = "2026-10"
+
+# The crises the crisis-limit portfolio is built on (as in notebook 03)
+BUILD_CRISES = ["1973-74 oil shock", "1980-82 recession", "2008 financial crisis"]
+
+# How each portfolio is picked, and why it can do worse later
+SAME_LIMITS = "no more volatility than 60/40 and at most 25% in one fund"
+EXPLANATIONS = {
+    "Optimized": (
+        f"the highest growth, with {SAME_LIMITS}.",
+        "it learns from past returns, and those are a bad guide to the future.",
+    ),
+    "Ledoit-Wolf": (
+        "the same as Optimized, but it trusts past correlations less and moves them toward zero. "
+        "The data decides how far.",
+        "it only corrects the correlations. It still trusts past returns as much as Optimized does.",
+    ),
+    "Resampled": (
+        "it makes 500 made-up histories that could have happened, optimizes each one and takes the "
+        "average. This spreads your money over more funds.",
+        "every made-up history is based on the same real years, so if those years were unusual, "
+        "this portfolio is wrong too.",
+    ),
+    "Crisis limit": (
+        f"the highest growth, with {SAME_LIMITS}. It also may not lose more than two-thirds of what "
+        "60/40 lost, after inflation, in 1973-74, 1980-82 and 2008. It chooses from the 11 funds "
+        "with data back to the 1970s.",
+        "the limit only covers those three crises, and the next one can be different.",
+    ),
+}
 
 
 def as_percent(value, digits=0):
@@ -68,7 +103,21 @@ def load_history(etf_returns):
     history = pd.concat([joined, others], axis=1).sort_index().loc["1970":LAST_MONTH]
 
     inflation = inflation_from_cpi(load_cpi(DATA_FOLDER / "CPIAUCNS.csv"))
-    return history, history.apply(lambda asset: real_return(asset, inflation))
+    # The inflation file can run past the last return, so keep the same months.
+    real_history = history.apply(lambda asset: real_return(asset, inflation)).loc[history.index]
+    return history, real_history
+
+
+@st.cache_data
+def load_resampled(mu, sigma, max_vol, months):
+    """Average weights of 500 simulated histories (as in notebook 02)."""
+    return resampled_weights(mu, sigma, max_vol, months).mean()
+
+
+def without_tiny_weights(weights):
+    """The solver leaves tiny amounts, such as 0.000001%, in funds it does not want."""
+    weights = weights.where(weights > 0.0001, 0)
+    return weights / weights.sum()
 
 
 st.title("Portfolio Stress Lab")
@@ -92,28 +141,44 @@ st.write(
     "Including them would mean dropping the 2008 crisis."
 )
 
-# The three portfolios to choose from. Returns and risk are learned from data up
+# The portfolios to choose from. Returns and risk are learned from data up
 # to December 2019 only, so 2020 and later are a fair test (as in notebook 02).
 unseen = returns.loc["2020-01":]
-mu, sigma = sample_estimates(returns.loc[:"2019-12"])
+learned = returns.loc[:"2019-12"]
+mu, sigma = sample_estimates(learned)
 
 equal = pd.Series(1 / len(mu), index=mu.index)
 
 sixty_forty = pd.Series(0.0, index=mu.index)
 sixty_forty[["SPY", "IEF"]] = [0.60, 0.40]
 
-# The optimized portfolio may take as much risk as 60/40.
+# The other portfolios may take as much risk as 60/40.
 # rf only affects the Sharpe ratio, which is not used here.
 max_vol = portfolio_stats(sixty_forty, mu, sigma, rf=0)["Volatility"]
-optimized = max_cagr_portfolio(mu, sigma, max_vol)
+mu_shrunk, sigma_shrunk, _ = shrunk_estimates(learned)
 
-# The solver leaves tiny amounts, such as 0.000001%, in funds it does not want.
-optimized = optimized.where(optimized > 0.0001, 0)
-optimized = optimized / optimized.sum()
+portfolios = {
+    "Equal weight": equal,
+    "60/40": sixty_forty,
+    "Optimized": without_tiny_weights(max_cagr_portfolio(mu, sigma, max_vol)),
+    "Ledoit-Wolf": without_tiny_weights(max_cagr_portfolio(mu_shrunk, sigma_shrunk, max_vol)),
+    "Resampled": without_tiny_weights(load_resampled(mu, sigma, max_vol, len(learned))),
+}
 
-portfolios = {"Equal weight": equal, "60/40": sixty_forty, "Optimized": optimized}
+# The crisis limit needs losses from the 1970s, so it only uses funds that have them.
+if real_history is not None:
+    build = {name: CRISES[name] for name in BUILD_CRISES}
+    old_funds = real_history.columns[real_history.loc["1973":].notna().all()]
+    limits = crisis_limits(real_history[old_funds], sixty_forty[old_funds], build)
+    crisis_limit = max_cagr_portfolio(
+        mu[old_funds], sigma.loc[old_funds, old_funds], max_vol, crisis_limits=limits
+    )
+    portfolios["Crisis limit"] = without_tiny_weights(crisis_limit).reindex(mu.index, fill_value=0.0)
+
 OWN = "Your own"
 choice = st.selectbox("Choose a portfolio", [*portfolios, OWN])
+if real_history is None:
+    st.info("The Crisis limit portfolio needs the older data files, which are missing.")
 
 if choice == OWN:
     # Starts as 60/40, so there is always a working example to change.
@@ -170,15 +235,10 @@ st.altair_chart(
 )
 st.write("Each bar is the share of your money in that fund. The bars add up to 100%.")
 
-if choice == "Optimized":
-    st.write(
-        "**How it is picked:** the highest growth, with no more volatility than 60/40 and at most "
-        "25% in one fund."
-    )
-    st.write(
-        "**Why it can do worse later:** it learns from past returns, and those are a bad guide "
-        "to the future."
-    )
+if choice in EXPLANATIONS:
+    how, why_worse = EXPLANATIONS[choice]
+    st.write(f"**How it is picked:** {how}")
+    st.write(f"**Why it can do worse later:** {why_worse}")
 
 
 def results(name, period_returns):
@@ -229,13 +289,13 @@ st.write(
     "fall from a high point, using month-end values. Smaller is calmer for both."
 )
 
-st.write(f"**All portfolios, {dates}.** This is the fair test, because Optimized had not seen these years.")
+st.write(f"**All portfolios, {dates}.** This is the fair test: none of the ready-made portfolios was built using these years.")
 st.table(comparison(unseen))
 
-learned = returns.loc[:"2019-12"]
 st.write(
-    f"**All portfolios, {month_range(learned.index[0], learned.index[-1])}.** Optimized was picked "
-    "using these years, so its result here looks better than it would have in real life."
+    f"**All portfolios, {month_range(learned.index[0], learned.index[-1])}.** "
+    f"{', '.join(name for name in EXPLANATIONS if name in portfolios)} were picked using these "
+    "years, so their results here look better than they would have in real life."
 )
 st.table(comparison(learned))
 
@@ -317,7 +377,12 @@ if no_data:
         f"Not shown: {', '.join(no_data)}. We have no reliable data that far back for "
         f"{', '.join(funds_without_data)}, so we leave these crises out instead of guessing."
     )
-if choice == "Optimized":
+if choice == "Crisis limit":
+    st.write(
+        "This portfolio was built to limit its losses in 1973-74, 1980-82 and 2008, so those three "
+        "are not a fair test of it."
+    )
+elif choice in EXPLANATIONS:
     st.write("This portfolio learned from the 2008 crisis, so 2008 is not a fair test of it.")
 
 st.caption(
