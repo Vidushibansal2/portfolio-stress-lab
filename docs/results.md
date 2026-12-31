@@ -223,19 +223,21 @@ Both the estimates and the limit contributed to the lower growth after 2019. The
 
 **Purpose:** To measure how a crisis changes the cash flows and the final gain of an investor in one private equity fund.
 
-**Test:** An investor commits $100 to a fund with the inputs of decision D29. The crisis starts in year 5, and US stocks are assumed to fall 40%. The two crises are described in decision D30.
+**Test:** An investor commits $100 to a fund with the inputs of decision D29. The crisis starts in year 5, and US stocks are assumed to fall 40%. The three crises are described in decision D30.
 
-| Per $100 committed | Normal | 2008 replay | Severe case |
-|---|---|---|---|
-| Largest net outlay | $80 | $80 | $88 |
-| Year of payback | 9 | 10 | 10 |
-| Net gain after 12 years | $56 | $24 | $27 |
+| Per $100 committed | Normal | 2008 replay | Buyout stress | Severe case |
+|---|---|---|---|---|
+| Largest net outlay | $80 | $80 | $84 | $88 |
+| Year of payback | 9 | 10 | 10 | 10 |
+| Net gain after 12 years | $56 | $24 | $26 | $27 |
+
+The largest net outlay is the most the investor has paid in, after distributions, at any point. The year of payback is the first year in which total distributions exceed total capital calls.
 
 ![Cumulative net cash flow of a private equity fund](images/j_curve.png)
 
-**Result:** The investor is out of pocket for one year longer in both crises, and the net gain falls by about half. The largest outlay increases only in the severe case.
+**Result:** The investor is out of pocket for one year longer in all three crises, and the net gain falls by about half. The largest outlay increases in buyout stress and in the severe case.
 
-**Interpretation:** The severe case ends with a slightly higher gain because undistributed capital stays invested during the recovery. The cost of the crisis is therefore mainly one of liquidity.
+**Interpretation:** Buyout stress and the severe case end with a slightly higher gain than the 2008 replay because undistributed capital stays invested during the recovery. The cost of the crisis is therefore mainly one of liquidity. The gain depends on the assumed growth of 9.2%. With growth of 3%, the investor loses money in buyout stress.
 
 ![Net asset value of a private equity fund](images/pe_nav.png)
 
@@ -249,15 +251,15 @@ The value of the fund rises while capital is invested and falls as it is returne
 
 **Test:** The investor holds $100 in stocks, $30 in Treasuries, $10 in cash and $61 in private equity, commits $10 to a new fund each year and spends $8. These amounts are illustrative. Stocks fall 40% and do not recover, and Treasuries and cash keep their value.
 
-| | Before | 2008 replay, after 2 years | Severe case, after 2 years |
-|---|---|---|---|
-| Share of private equity | 30% | 40% | 55% |
-| Cash and Treasuries | $40 | $23 | $2 |
+| | Before | 2008 replay, after 2 years | Buyout stress, after 2 years | Severe case, after 2 years |
+|---|---|---|---|---|
+| Share of private equity | 30% | 40% | 50% | 55% |
+| Cash and Treasuries | $40 | $23 | $10 | $2 |
 
 ![Private equity becomes a larger share of the portfolio in a crisis](images/denominator_effect.png)
 
-**Result:** The share of private equity rises in both crises. In the severe case, cash and Treasuries are almost used up after two years.
+**Result:** The share of private equity rises in all three crises. In buyout stress, the investor uses up three-quarters of all cash and Treasuries within two years. In the severe case, almost nothing is left.
 
-**Interpretation:** The investor avoids selling stocks at a low price only because the crisis ends in time. A third year of the severe case would force such a sale. Safe assets should therefore be measured against the payments due in a crisis, and not only as a share of the portfolio.
+**Interpretation:** In the severe case, the investor avoids selling stocks at a low price only because the crisis ends in time. A third year would force such a sale. Safe assets should therefore be measured against the payments due in a crisis, and not only as a share of the portfolio.
 
 **Source:** Calculated from the model, without market data, December 2026. Code: `src/liquidity.py`; notebook 05.
