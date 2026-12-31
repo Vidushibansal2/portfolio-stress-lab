@@ -51,7 +51,9 @@ def investor_path(holdings, returns, program, spending):
     return pd.DataFrame(rows).T
 
 
-def max_private_equity_share(safe_share, spending_rate, program, crisis_years):
+def max_private_equity_share(
+    safe_share, spending_rate, program, crisis_years, safe_loss=0.0, reserve_years=0
+):
     """
     Largest share of private equity at which no stocks are sold in a crisis.
 
@@ -59,14 +61,18 @@ def max_private_equity_share(safe_share, spending_rate, program, crisis_years):
     spending_rate: yearly spending as a share of all assets before the crisis
     program: private equity cash flows including the crisis, from program_cash_flows
     crisis_years: the calendar years of the crisis, in order
+    safe_loss: loss on cash and Treasuries in the crisis (0.17 is a loss of 17%)
+    reserve_years: years of spending that must be left after the crisis
 
-    Assumes that cash and Treasuries keep their value during the crisis.
+    This is a breaking point and not a recommended allocation.
     """
     # What the funds take from the investor, for each dollar of private equity
     value_before = program.loc[crisis_years[0] - 1, "NAV"]
     drain = -program.loc[crisis_years, "Net cash"].cumsum() / value_before
 
-    # Safe assets must cover spending and the funds up to the end of each year
-    spending = pd.Series(range(1, len(crisis_years) + 1), index=crisis_years) * spending_rate
-    share = (safe_share - spending) / (safe_share + drain)
+    # Safe assets must cover spending, the funds and the reserve at the end of each year
+    safe = safe_share * (1 - safe_loss)
+    years = pd.Series(range(1, len(crisis_years) + 1), index=crisis_years)
+    spending = (years + reserve_years) * spending_rate
+    share = (safe - spending) / (safe + drain)
     return min(max(share.min(), 0), 1)

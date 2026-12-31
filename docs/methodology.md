@@ -291,14 +291,14 @@ where $D$ is the distribution, $C$ the capital call and $NAV$ the net asset valu
 
 In a crisis year, growth is replaced by a loss, and the distribution and call rates are multiplied by the factors below. A call can never exceed the unfunded commitment. Years before the crisis are unaffected, because the investor has no advance knowledge of it.
 
-| | Normal | 2008 replay, year 1 | 2008 replay, year 2 | Severe case, both years |
-|---|---|---|---|---|
-| Distributions | 100% | 80% | 35% | 20% |
-| Capital calls | 100% | 100% | 50% | 160% |
+| | Normal | 2008 replay, year 1 | 2008 replay, year 2 | Buyout stress, both years | Severe case, both years |
+|---|---|---|---|---|---|
+| Distributions | 100% | 80% | 35% | 20% | 20% |
+| Capital calls | 100% | 100% | 50% | 100% | 160% |
 
 *Percent of the normal rate.*
 
-In the first crisis year, the fund loses half as much as US stocks. In the second, it grows at the normal rate. A fund that is due to close in a crisis stays open until the crisis is over, and then distributes its remaining value. The two crises are explained in decision D30.
+In the first crisis year, the fund loses half as much as US stocks. In the second, it grows at the normal rate. A fund that is due to close in a crisis stays open until the crisis is over, and then distributes its remaining value. The three crises are explained in decision D30.
 
 **Limitations.** The model is deterministic: the same inputs always produce the same cash flows. Calls are paid at the end of the year, whereas real funds call capital throughout the year.
 
@@ -313,3 +313,42 @@ Private equity is combined with the assets that can be sold: stocks, Treasuries 
 When stocks fall, private equity becomes a larger share of the portfolio although nothing new is bought. This is known as the denominator effect. The share of private equity is measured by net asset value. The unfunded commitment is not included, because it is still held in other assets.
 
 **Limitations.** The investor does not rebalance and never sells private equity. The order of payment protects stocks from being sold at a low price, but leaves a riskier portfolio at the end of the crisis.
+
+## 8. Reverse liquidity stress test
+
+### 8.1 Method
+
+A conventional stress test selects a crisis and measures the loss. A reverse stress test first defines the point at which the portfolio breaks, and then identifies the crisis that would cause it. This avoids the main weakness of hand-picked scenarios, which may be implausible or may overlook a plausible danger (Breuer et al., 2009).
+
+**Definition of the breaking point.** A portfolio breaks when cash and Treasuries no longer cover spending and the net payments to private equity funds, so that stocks have to be sold at depressed prices. This happens long before the investor is bankrupt. The investor can still pay, but only by selling stocks after a large fall, and those shares no longer benefit from a recovery.
+
+**Measuring plausibility.** The plausibility of a crisis is measured by its Mahalanobis distance:
+
+$$d = \sqrt{r^\top \Sigma^{-1} r}$$
+
+where $r$ contains the returns of stocks and Treasuries in the crisis and $\Sigma$ (sigma) is their annualized covariance matrix. Expected returns are set to zero. For a single asset, the distance is the number of standard deviations. For several assets, it also reflects whether they usually move together in that way. The smaller the distance, the more plausible the crisis.
+
+**Search procedure.** Many combinations of losses in stocks and Treasuries could break a portfolio. The test identifies the most plausible one.
+
+1. Assume a fall in stocks. The larger the fall, the more severe the private equity crisis.
+2. Calculate the cash needed to survive the crisis, which is spending plus net payments to the private equity funds.
+3. Determine the fall in Treasuries at which the investor can no longer cover this amount without selling stocks.
+4. Measure the distance of this combination.
+
+The procedure is repeated for a range of falls in stocks. The combination with the smallest distance is the most plausible crisis that breaks the portfolio, and its distance is the **breaking distance**. The larger the breaking distance, the more resilient the portfolio.
+
+Breuer et al. (2009) search in the opposite direction: they fix the plausibility and look for the largest loss.
+
+**Reference values.** The distance has no fixed threshold. It is therefore compared with calendar years since 2000:
+
+| Distance | Interpretation | Examples |
+|---|---|---|
+| Below 1 | Ordinary year | 2018 (0.3), 2001 (0.9) |
+| About 2 | Unusual year | 2022 (2.1), 2002 (2.2) |
+| About 3 | Extreme year | 2008 (3.3), the highest since 2000 |
+
+*Based on US stocks and 10-year Treasuries. Years up to 2020 use the covariance matrix of 2000 to 2020, and later years use the matrix since 2021.*
+
+A portfolio with a breaking distance of 3 breaks in a crisis about as unusual as 2008. A distance of 7 is far beyond any calendar year since 2000.
+
+**Limitations.** The distance relies on one covariance matrix, although correlations change over time. Measured with the correlation of 2000 to 2020, the losses of 2022 have a distance of 3.1 instead of 2.1. Results are therefore reported for both periods. The distance treats returns as approximately normal and understates the frequency of extreme losses, so it is used to compare crises and not to estimate their probability. It is based on yearly returns, whereas the crisis lasts two years. Private equity is assumed to respond in proportion to the fall in stocks. Cash and Treasuries are treated as one asset.

@@ -65,3 +65,16 @@ def test_safe_assets_are_just_used_up_at_the_largest_share():
 def test_no_private_equity_when_spending_uses_all_safe_assets():
     program = pd.DataFrame({"Net cash": [0, -14, -8], "NAV": [61, 63, 77]}, index=[0, 1, 2])
     assert max_private_equity_share(0.05, 0.04, program, [1, 2]) == 0
+
+
+def test_loss_on_safe_assets_and_reserve_lower_the_share():
+    program = pd.DataFrame({"Net cash": [0, -14, -8], "NAV": [61, 63, 77]}, index=[0, 1, 2])
+    drain = 22 / 61
+
+    # 0.30 of safe assets less 10% leaves 0.27
+    share = max_private_equity_share(0.30, 0.04, program, [1, 2], safe_loss=0.10)
+    assert share == pytest.approx((0.27 - 0.08) / (0.27 + drain))
+
+    # Three years of spending instead of two
+    share = max_private_equity_share(0.30, 0.04, program, [1, 2], reserve_years=1)
+    assert share == pytest.approx((0.30 - 0.12) / (0.30 + drain))

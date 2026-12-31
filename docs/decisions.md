@@ -213,12 +213,20 @@ The call rates, fund life and timing of distributions are kept from the paper. T
 
 **Limitation:** Recent research by Amundi (2026) suggests that distributions arrive later than the paper assumes. The effect of slower distributions has not yet been tested.
 
-### D30. Private equity is tested in two crises
-**Decision:** The main test reproduces how private equity funds behaved in 2008 and 2009, during the global financial crisis. A second, more severe test combines the worst outcomes observed between 2007 and 2009: the fall in distributions from their peak in 2007 to their low in 2009, and the rise in capital calls by venture capital funds during the crisis.
+### D30. Private equity is tested in three crises
+**Decision:** Each crisis lasts two years. Buyout stress is the main case.
 
-**Why:** The financial crisis shows why private equity can create a cash shortage. Distributions fell as soon as markets did, while funds continued to call capital. Calls slowed only a year later. Investors therefore had to keep paying at the time when they received the least. Basing the main test on a real event means that its assumptions can be checked against data. The figures come from Neuberger Berman (2022), Robard (2024) and Robinson and Sensoy (2016).
+| Crisis | Distributions | Capital calls |
+|---|---|---|
+| 2008 replay | Fall to 80%, then to 35% | Normal, then fall to 50% |
+| Buyout stress | Fall to 20% in both years | Normal |
+| Severe case | Fall to 20% in both years | Rise to 160% in both years |
 
-**Limitation:** In the severe test, the fall in distributions was observed in buyout funds and the rise in calls in venture capital funds. The two did not occur together in the same funds, so the test is a hypothetical scenario. In addition, funds estimate their own values, which tend to fall less than the price an investor would receive in a forced sale.
+*Percent of the normal rate.*
+
+**Why:** The 2008 replay reproduces a real event, but a stress test should also cover worse conditions. Buyout stress is severe and consistent, because both assumptions describe buyout funds: their distributions collapsed in the financial crisis, while their capital calls stayed close to normal (Robinson and Sensoy, 2016). The severe case adds the rise in calls observed in venture capital funds. It combines the worst outcome of two types of funds and is therefore a hypothetical extreme. The other figures come from Neuberger Berman (2022) and Robard (2024).
+
+**Limitation:** The fall in distributions is measured from the peak in 2007 to the low in 2009 and applied to both years, which is harsher than the average over the crisis. The results depend strongly on these assumptions and are reported for all three crises.
 
 ### D31. Private equity is kept outside the optimizer
 **Decision:** The optimizer allocates only assets that can be traded. Private equity is added as a separate share, and the whole portfolio is then tested together.
