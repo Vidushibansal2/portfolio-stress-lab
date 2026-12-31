@@ -221,23 +221,22 @@ Both the estimates and the limit contributed to the lower growth after 2019. The
 
 ### R11. A crisis delays the payback of a private equity fund and halves its profit
 
-**Purpose:** To measure how a crisis changes the cash flows and the final gain of an investor in one private equity fund.
+**Purpose:** To measure how a crisis changes the cash flows and the profit of an investor in one private equity fund.
 
-**Test:** An investor commits $100 to a fund with the inputs of decision D29. The crisis starts in year 5, and US stocks are assumed to fall 40%. The three crises are described in decision D30.
+**Test:** An investor commits $100 to a fund with a life of 12 years. The fund grows by 9.2% in a normal year and loses 20% when the crisis begins in year 5. The three crises differ in how far distributions fall and how much capital is called (decision D30).
 
 | Per $100 committed | Normal | 2008 replay | Buyout stress | Severe case |
 |---|---|---|---|---|
-| Largest net outlay | $80 | $80 | $84 | $88 |
-| Year of payback | 9 | 10 | 10 | 10 |
-| Net gain after 12 years | $56 | $24 | $26 | $27 |
-
-The largest net outlay is the most the investor has paid in, after distributions, at any point. The year of payback is the first year in which total distributions exceed total capital calls.
+| Capital paid in | $100 | $100 | $100 | $100 |
+| Distributions received | $156 | $124 | $126 | $127 |
+| **Net gain** | **$56** | **$24** | **$26** | **$27** |
+| First year in profit | 9 | 10 | 10 | 10 |
 
 ![Cumulative net cash flow of a private equity fund](images/j_curve.png)
 
-**Result:** The investor is out of pocket for one year longer in all three crises, and the net gain falls by about half. The largest outlay increases in buyout stress and in the severe case.
+**Result:** Each crisis delays the payback by one year and cuts the net gain by about half.
 
-**Interpretation:** Buyout stress and the severe case end with a slightly higher gain than the 2008 replay because undistributed capital stays invested during the recovery. The cost of the crisis is therefore mainly one of liquidity. The gain depends on the assumed growth of 9.2%. With growth of 3%, the investor loses money in buyout stress.
+**Interpretation:** The gain is smaller because the fund loses value in the crisis and has less to distribute afterwards. The three crises end with similar gains, because distributions are mostly delayed and not lost. The main cost of a crisis is therefore one of liquidity. The result depends on the assumed growth: with 3% a year, the investor loses money in buyout stress.
 
 ![Net asset value of a private equity fund](images/pe_nav.png)
 
@@ -258,8 +257,8 @@ The value of the fund rises while capital is invested and falls as it is returne
 
 ![Private equity becomes a larger share of the portfolio in a crisis](images/denominator_effect.png)
 
-**Result:** The share of private equity rises in all three crises. In buyout stress, the investor uses up three-quarters of all cash and Treasuries within two years. In the severe case, almost nothing is left.
+**Result:** In buyout stress, the share of private equity rises from 30% to 50%, although nothing new is bought. Cash and Treasuries fall from $40 to $10. About half of this pays for spending, and the other half goes to the private equity funds.
 
-**Interpretation:** In the severe case, the investor avoids selling stocks at a low price only because the crisis ends in time. A third year would force such a sale. Safe assets should therefore be measured against the payments due in a crisis, and not only as a share of the portfolio.
+**Interpretation:** Private equity cannot be sold quickly, so spending and capital calls are paid from the safe assets. The investor avoids selling stocks only because the crisis ends in time. Safe assets should therefore be measured against the payments due in a crisis, and not only as a share of the portfolio.
 
 **Source:** Calculated from the model, without market data, December 2026. Code: `src/liquidity.py`; notebook 05.
