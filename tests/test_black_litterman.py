@@ -8,7 +8,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.black_litterman import combine_views, implied_returns
+from src.black_litterman import (
+    black_litterman_portfolio,
+    combine_views,
+    implied_returns,
+)
 
 NAMES = ["Australia", "Canada", "France", "Germany", "Japan", "UK", "USA"]
 
@@ -75,3 +79,38 @@ def test_view_equal_to_the_market_changes_nothing():
     returns, _ = combine_views(PRIOR, SIGMA, pd.DataFrame([GERMANY]), [GERMANY @ PRIOR], [0.0001])
 
     assert returns.tolist() == pytest.approx(PRIOR.tolist())
+
+
+def test_portfolio_uses_forecasts_only_where_they_exist():
+    tickers = ["SPY", "BIL", "SHY", "IEF", "TLT", "MBB", "TIP", "LQD", "UUP"]
+    noise = np.random.default_rng(0).normal(0.003, 0.02, (120, len(tickers)))
+    returns = pd.DataFrame(noise, columns=tickers)
+    inputs = pd.DataFrame(
+        {"market": 100 / len(tickers), "forecast_2019": 5.0, "cash_2019": 2.0}, index=tickers
+    )
+    inputs.loc["UUP", "forecast_2019"] = np.nan
+
+    weights, table = black_litterman_portfolio(returns, inputs, 2019, "market", 0.10)
+    assert weights.sum() == pytest.approx(1)
+    assert weights.max() <= 0.25 + 1e-6
+
+    # 5% less 2% cash, plus half the variance. The dollar has no view
+    variance = returns["SPY"].var() * 12
+    assert table.loc["SPY", "View"] == pytest.approx(3 + 50 * variance)
+    assert np.isnan(table.loc["UUP", "View"])
+
+    # Without views, the equilibrium returns are used unchanged
+    _, table = black_litterman_portfolio(
+        returns, inputs, 2019, "market", 0.10, use_views=False
+    )
+    assert table["Posterior return"].tolist() == pytest.approx(
+        table["Equilibrium return"].tolist()
+    )
+
+    # Equilibrium returns are proportional to risk aversion
+    _, doubled = black_litterman_portfolio(
+        returns, inputs, 2019, "market", 0.10, use_views=False, risk_aversion=8.0
+    )
+    assert doubled["Equilibrium return"].tolist() == pytest.approx(
+        (2 * table["Equilibrium return"]).tolist()
+    )

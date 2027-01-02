@@ -6,7 +6,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 ### R1. Constructed Treasury returns closely track a Treasury ETF
 
-**Question:** Can returns constructed from yields be used for periods before bond ETFs existed?
+**Purpose:** To test whether returns constructed from yields can represent Treasuries in periods before bond ETFs existed.
 
 **Test:** Comparison with IEF, a 7-10 year Treasury ETF, from August 2002 to November 2026 (292 months).
 
@@ -24,7 +24,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 ### R2. The constructed risk-free rate closely tracks a Treasury bill ETF
 
-**Question:** Does the 3-month Treasury bill yield provide a reliable monthly risk-free rate?
+**Purpose:** To test whether the 3-month Treasury bill yield provides a reliable monthly risk-free rate.
 
 **Test:** Comparison with BIL, a 1-3 month Treasury bill ETF, from June 2007 to November 2026 (234 months).
 
@@ -41,7 +41,7 @@ What we found, with the data and dates behind each number. Formulas are in metho
 
 ### R3. Ken French's market and risk-free series are consistent with independent sources
 
-**Question:** Can Ken French's series represent US stocks and the risk-free rate in periods before ETFs existed?
+**Purpose:** To test whether Ken French's series can represent US stocks and the risk-free rate in periods before ETFs existed.
 
 **Test:** The market series is compared with SPY from February 1993 to October 2026 (405 months). The risk-free rate is compared with the series constructed from Federal Reserve yields (R2) from October 1981 to October 2026 (541 months).
 
@@ -262,3 +262,25 @@ The value of the fund rises while capital is invested and falls as it is returne
 **Interpretation:** Private equity cannot be sold quickly, so spending and capital calls are paid from the safe assets. The investor avoids selling stocks only because the crisis ends in time. Safe assets should therefore be measured against the payments due in a crisis, and not only as a share of the portfolio.
 
 **Source:** Calculated from the model, without market data, December 2026. Code: `src/liquidity.py`; notebook 05.
+
+### R13. The same private equity share is safe in one portfolio but not in another
+
+**Purpose:** To measure how much private equity each portfolio can hold before a crisis about as unusual as 2008 forces the investor to sell stocks.
+
+**Test:** The share of private equity is increased until the breaking distance falls to that of 2008, which is 3.3 (methodology 8.1). The investor spends 4% of total assets a year and the crisis is buyout stress. Correlations are measured since 2021.
+
+| | Cash and Treasuries | Breaking distance with 20% private equity | Private equity at the breaking point |
+|---|---|---|---|
+| Black-Litterman, 2026 views | 20% | 2.7 | 15% |
+| MVO | 27% | 3.6 | 23% |
+| Crisis limit | 28% | 3.7 | 25% |
+| Black-Litterman, no views | 33% | 9.4 | 35% |
+| 60/40 | 40% | 6.9 | 39% |
+
+*Cash and Treasuries are a share of the portfolio without private equity. Private equity is a share of total assets. A portfolio with a breaking distance below 3.3 breaks in a crisis less unusual than 2008.*
+
+**Result:** With 20% in private equity, the Black-Litterman portfolio with 2026 views breaks in a crisis less unusual than 2008, while the other four withstand it. The share at which a portfolio breaks ranges from 15% to 39%, and is higher for portfolios with more cash and Treasuries.
+
+**Interpretation:** Spending and capital calls are paid from cash and Treasuries during a crisis, so a portfolio that holds less of them can support less private equity. The 2026 views moved money out of these assets, which reduced the amount of private equity the portfolio can hold. The shares are breaking points and not recommended allocations, and they depend on the assumed crisis.
+
+**Source:** Yahoo Finance and the long-history sources in methodology 1.1, January 2027. Code: `src/reverse_stress.py`; notebook 06.

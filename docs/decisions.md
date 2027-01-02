@@ -86,14 +86,14 @@ Rows are removed only if every asset is missing (dropna(how="all")), so assets w
 
 **Limitation:** The sample covers one period, in which US stocks and long-term Treasuries performed strongly.
 
-### D16. Correlations are shrunk toward zero
-**Decision:** Correlations are estimated with Ledoit-Wolf shrinkage. The target is zero correlation, and volatilities are not changed.
+### D16. The main portfolios use sample correlations
+**Decision:** Correlations are estimated directly from historical returns. Ledoit-Wolf shrinkage toward zero correlation is tested as an alternative.
 
-**Why:** Correlations estimated from a limited sample contain error, and the optimizer gives the most weight to the most extreme estimates. Shrinkage makes them less extreme, by an amount estimated from the data.
+**Why:** Shrinkage makes extreme correlations less extreme, which reduces estimation error. With this data it changed the weights only slightly and did not remove the concentration (R6), so the simpler estimate is kept.
 
 **Alternative considered:** Ledoit and Wolf (2004a) shrink toward the average correlation. They note that this is not appropriate across asset classes such as stocks and bonds, which this portfolio combines.
 
-**Limitation:** Shrinkage reduces estimation error. It does not capture correlations that change over time, or errors in expected returns.
+**Limitation:** Sample correlations contain estimation error and do not capture changes over time.
 
 ### D17. Results are shown before and after inflation
 **Decision:** Growth is reported before and after inflation. Advisor fees and taxes are optional inputs, set to zero by default.

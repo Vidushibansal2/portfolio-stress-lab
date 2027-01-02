@@ -189,7 +189,7 @@ $$E[R] = \Pi + \tau\Sigma P^\top \left(P\,\tau\Sigma\, P^\top + \Omega\right)^{-
 
 The term $Q - P\,\Pi$ is the difference between each view and the equilibrium. The term before it is the confidence, which determines how much of that difference is applied. The source of omega and the resulting confidence for each asset are listed in [views.md](views.md), section 4. It depends on the uncertainty of the prior relative to that of the view. As $\Omega$ approaches zero, the posterior converges to the view. As $\Omega$ increases, it converges to the prior. A view equal to the equilibrium return has no effect, regardless of confidence.
 
-For example, with an equilibrium return of 5.6% for stocks, a view of 4.4% and a confidence of 33%, the posterior return is 5.6% + 0.33 × (4.4% - 5.6%) = 5.2%.
+For example, with an equilibrium return of 5.0% for stocks, a view of 4.4% and a confidence of 33%, the posterior return is 5.0% + 0.33 × (4.4% - 5.0%) = 4.8%.
 
 **Optimization.** The posterior returns replace historical averages in the optimizer described in section 2.2. The objective and constraints are unchanged. The covariance matrix is increased by the remaining uncertainty of the posterior returns.
 

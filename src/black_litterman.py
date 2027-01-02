@@ -9,6 +9,10 @@ All returns are annual and measured above the risk-free rate.
 import numpy as np
 import pandas as pd
 
+from src.optimizer import max_cagr_portfolio, sample_estimates
+
+RISK_AVERSION = 4.0  # decision D23
+
 
 def implied_returns(market_weights, sigma, risk_aversion):
     """
@@ -51,3 +55,55 @@ def combine_views(prior, sigma, views, view_returns, view_uncertainty, tau=0.05)
         pd.Series(returns, index=sigma.index),
         sigma + uncertainty,
     )
+
+
+def black_litterman_portfolio(
+    returns, inputs, year, market, max_vol, use_views=True, risk_aversion=RISK_AVERSION, tau=0.05
+):
+    """
+    Portfolio weights and the inputs behind them, in percent.
+
+    returns: monthly returns used to estimate risk
+    inputs: market weights and forecasts (inputs/forecasts.csv)
+    year: year of the forecasts
+    market: column with the market weights
+    max_vol: highest volatility allowed
+    use_views: False gives the portfolio without views
+    risk_aversion: return investors require for risk (lambda)
+    tau: uncertainty of the equilibrium returns
+    """
+    _, sigma = sample_estimates(returns)
+    variance = pd.Series(np.diag(sigma), index=sigma.index)
+
+    market_weights = inputs[market][sigma.index] / inputs[market].sum()
+    prior = implied_returns(market_weights, sigma, risk_aversion)
+
+    # Compound forecasts become average annual returns, measured above cash
+    above_cash = inputs[f"forecast_{year}"] - inputs[f"cash_{year}"]
+    forecast = above_cash[sigma.index] / 100 + variance / 2
+
+    # Uncertainty of the views (decision D24)
+    omega = 0.3 * np.sqrt(variance)
+    omega[["SPY", "SHY", "IEF", "TLT"]] = [0.048, 0.015, 0.031, 0.043]
+    omega[["MBB", "TIP", "LQD"]] = omega["IEF"]
+
+    # One view for each asset with a published forecast. T-bills are the starting point
+    assets = forecast.dropna().index.drop("BIL")
+    views = pd.DataFrame(np.eye(len(sigma)), sigma.index, sigma.index).loc[assets]
+
+    expected, total_risk = prior, sigma * (1 + tau)
+    if use_views:
+        expected, total_risk = combine_views(
+            prior, sigma, views, forecast[assets], omega[assets], tau
+        )
+
+    weights = max_cagr_portfolio(expected, total_risk, max_vol)
+    table = pd.DataFrame({
+        "Market weight": market_weights,
+        "Equilibrium return": prior,
+        "View": forecast,
+        "Omega": omega,
+        "Posterior return": expected,
+        "Portfolio weight": weights,
+    })
+    return weights, table * 100
